@@ -37,16 +37,29 @@ Concepts touchés : Carnet, Dossier, Note, Titre, Nom de fichier.
 - Modification externe : pendant une création, `notes.creer-note.dossier-disparu`, `notes.creer-note.dossier-devenu-fichier`, `notes.refuser-ecrasement.fichier-apparu`, `notes.refuser-ecrasement.fichier-apparu-casse`. Non couvert : quand une note ou un dossier ajouté par un autre logiciel apparaît dans la liste déjà affichée (à décider avec l'humain).
 
 ## Vérifications manuelles
-- [ ] Parcours réel : lancer l'application sur un carnet de test, choisir « Travail », écrire une note de plusieurs lignes, l'enregistrer ; la note apparaît sous son titre dans « Travail ».
-- [ ] La note créée s'ouvre dans un autre éditeur de texte (TextEdit, VS Code) avec exactement le texte saisi, accents et emoji compris.
-- [ ] La note créée est visible dans le Finder, dans le bon dossier, sous un nom de fichier lisible ; aucun fichier temporaire ne reste à côté.
-- [ ] Carnet vide : le message affiché dit clairement comment créer la première note.
-- [ ] Échec d'enregistrement (dossier protégé en écriture depuis le Finder) : le message « La note n'a pas pu être enregistrée » est lisible, le texte saisi reste à l'écran et peut être enregistré de nouveau après correction.
-- [ ] Dossier supprimé depuis le Finder pendant que l'application est ouverte : le message « Ce dossier n'existe plus » s'affiche, et le dossier n'est pas recréé.
-- [ ] Enregistrement lent (serveur ralenti) : l'état « en cours » est visible, un second clic ne crée pas de seconde note.
-- [ ] Après un enregistrement réussi : où se trouvent le texte, le curseur et le focus ; le geste suivant naturel (écrire une autre note) est possible sans souris.
-- [ ] Clavier seul : choisir un dossier, écrire et enregistrer une note sans souris ; l'ordre de passage du focus est logique.
+- [x] Parcours réel : lancer l'application sur un carnet de test, choisir « Travail », écrire une note de plusieurs lignes, l'enregistrer ; la note apparaît sous son titre dans « Travail ».
+  - Passe finale du 2026-12-04, Chrome piloté par le protocole de débogage, carnet temporaire. Vu : « Travail » choisi, note de 5 lignes enregistrée, elle apparaît sous son titre dans « Travail » (capture vue).
+- [x] La note créée s'ouvre dans un autre éditeur de texte (TextEdit, VS Code) avec exactement le texte saisi, accents et emoji compris.
+  - Vu avec `file`, `xxd`, `textutil` et `cat` (TextEdit et VS Code non pilotables ici) : UTF-8 sans marque, octets identiques au texte saisi (accents, emoji, tabulation, espaces en fin de ligne, ligne vide).
+- [x] La note créée est visible dans le Finder, dans le bon dossier, sous un nom de fichier lisible ; aucun fichier temporaire ne reste à côté.
+  - Vu avec `ls -laR` (le Finder lui-même n'a pas été regardé) : fichier `Réunion du lundi ☕🌞.md` dans `Travail/`, nom lisible, aucun fichier temporaire ni caché dans le carnet.
+- [x] Carnet vide : le message affiché dit clairement comment créer la première note.
+  - Vu : « Votre carnet est vide. Écrivez votre première note à droite, puis enregistrez-la. », focus dans la zone de texte (capture vue).
+- [x] Échec d'enregistrement (dossier protégé en écriture depuis le Finder) : le message « La note n'a pas pu être enregistrée » est lisible, le texte saisi reste à l'écran et peut être enregistré de nouveau après correction.
+  - Vu avec un dossier en lecture seule (`chmod 555`) : message « La note n'a pas pu être enregistrée », texte conservé et modifiable, aucun fichier créé ; après `chmod 755`, nouvel enregistrement réussi avec le même texte.
+- [x] Dossier supprimé depuis le Finder pendant que l'application est ouverte : le message « Ce dossier n'existe plus » s'affiche, et le dossier n'est pas recréé.
+  - Vu : dossier supprimé sur le disque après sa sélection, message « Ce dossier n'existe plus. Choisissez un autre dossier dans le carnet. », texte conservé, le dossier n'a pas été recréé (carnet vide).
+- [x] Enregistrement lent (serveur ralenti) : l'état « en cours » est visible, un second clic ne crée pas de seconde note.
+  - Vu avec un relais local qui retarde les créations de 4 s (code du projet inchangé) : après 0,5 s, « Enregistrement dans Travail… », bouton désactivé « Enregistrement… », zone en lecture seule ; deux clics et un Cmd + Entrée pendant l'attente : une seule note créée, pas de doublon « 2 ».
+- [x] Après un enregistrement réussi : où se trouvent le texte, le curseur et le focus ; le geste suivant naturel (écrire une autre note) est possible sans souris.
+  - Vu : le texte reste affiché en lecture seule, le focus est sur « Nouvelle note » ; Entrée vide la zone, la rend modifiable et y met le focus ; une seconde note s'écrit et s'enregistre (Cmd + Entrée) sans souris.
+- [x] Clavier seul : choisir un dossier, écrire et enregistrer une note sans souris ; l'ordre de passage du focus est logique.
+  - Vu : Maj + Tab de la zone vers l'arbre, flèches haut/bas, Entrée sur « Travail », Tab vers la zone, saisie, Cmd + Entrée. Ordre de passage : arbre (un seul arrêt), zone de texte, « Enregistrer la note », puis « Nouvelle note » après enregistrement. Note créée dans le bon dossier. À savoir : au chargement, le focus est déjà dans la zone de texte.
 - [ ] Lecteur d'écran (VoiceOver) : les dossiers, les notes, la zone de texte, le bouton d'enregistrement et les messages d'erreur sont annoncés.
+  - NON FAIT : VoiceOver ne peut pas être piloté ni écouté par un agent. À l'humain : avec VoiceOver, vérifier l'annonce des dossiers (niveau, déplié/replié), des notes, de la zone « Texte de la note », du bouton « Enregistrer la note », et des messages de succès, d'information et d'erreur (régions `status` et `alert`).
 - [ ] Rendu aux largeurs supportées : arborescence profonde et titres longs (300 caractères) ne cassent pas la mise en page.
-- [ ] Depuis un autre ordinateur du réseau local : l'adresse du serveur ne répond pas.
-- [ ] Depuis une page d'un autre site ouverte dans le navigateur : une demande de création vers le serveur local est refusée (console du navigateur), rien n'apparaît dans le carnet.
+  - ÉCHEC partiel, voir « Écarts » de `tasks.md`. À 2560 px : rendu correct (titres de 300 caractères tronqués par « … » dans l'arbre, pas de débordement horizontal). À 720 px : pas de défilement horizontal de la page, mais avec un chemin de 8 dossiers aux noms longs et un titre de 300 caractères, le message de succès passe sous les boutons « Nouvelle note » et « Enregistrer la note » (chevauchement vu en capture), et les noms de dossiers des niveaux 6 à 8 sont réduits à une ou deux lettres. Cas courant à 720 px (message court) : correct.
+- [x] Depuis un autre ordinateur du réseau local : l'adresse du serveur ne répond pas.
+  - Vu : le serveur n'écoute que `127.0.0.1:4410` (`lsof`) ; une connexion à l'adresse du réseau local de la machine (192.168.1.201:4410) est refusée (code curl 000). Aucun second ordinateur n'a été utilisé.
+- [x] Depuis une page d'un autre site ouverte dans le navigateur : une demande de création vers le serveur local est refusée (console du navigateur), rien n'apparaît dans le carnet.
+  - Vu depuis une page servie sur un autre port : requête JSON bloquée par le navigateur (CORS, « Failed to fetch »), requête simple en texte brut reçue puis refusée (403 dans la console), lecture depuis un autre nom de machine bloquée ; aucune note créée dans le carnet.
