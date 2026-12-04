@@ -1,7 +1,12 @@
 {
   "doc_dir": "doc",
-  "test_paths": ["tests"],
+  "test_paths": [
+    "tests"
+  ],
   "exclude_dirs": [],
   "exclude_globs": [],
-  "commit_commands": []
+  "commit_commands": [
+    "npm run --silent check",
+    "npm run --silent secrets"
+  ]
 }
