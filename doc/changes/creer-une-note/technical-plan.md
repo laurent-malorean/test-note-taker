@@ -12,14 +12,14 @@ Noms tirés de la colonne « Code » de l'ontologie (`Notebook`, `Folder`, `Note
   - `choose-file-name.ts` — `chooseFileName(wanted, takenNames): FileName` : premier nom de la suite `wanted`, `wanted 2`, `wanted 3`… qui n'est équivalent à aucun nom pris.
   - `folder-path.ts` — `parseFolderPath(raw): FolderPath | refus` : chemin relatif au carnet, segments séparés par `/`, `""` pour la racine. Refuse tout chemin absolu, lettre de disque, `\`, `..`, `.`, segment vide, caractère nul. Premier rempart du confinement, sans disque.
   - `note.ts` — types `Note` (dossier, nom de fichier, titre), `FolderTree` (dossier, sous-dossiers, notes), `NoteText` (texte validé : Unicode bien formé, taille maximale).
-  - `note-policy.ts` — un seul fichier pour les réponses attendues aux points « À clarifier » qui sont des règles métier (voir « Points ouverts et endroit unique où ils se branchent »).
+  - `note-policy.ts` — un seul fichier pour les règles métier tranchées par l'humain le 2026-12-04 (voir « Décisions de l'humain et endroit unique où elles se branchent »).
 - `src/application/`
   - `note-store.ts` — interface `NoteStore`, définie ici, implémentée par l'adaptateur disque.
   - `show-notebook.ts` — cas d'usage « afficher le carnet ».
   - `create-note.ts` — cas d'usage « créer une note » ; contient la file qui fait passer les créations une par une.
 - `src/infrastructure/`
   - `file-system-note-store.ts` — `FileSystemNoteStore` : lecture de l'arborescence, résolution sûre d'un dossier, création exclusive et complète d'un fichier. Reçoit en paramètre le sous-ensemble de `node:fs/promises` qu'il utilise, pour que les tests injectent une panne au milieu d'une écriture ou un disque plein.
-- `src/contract/` (dossier nouveau, à faire valider : voir « Décisions à faire valider »)
+- `src/contract/` (dossier nouveau, décidé par l'humain le 2026-12-04 : voir « Décisions validées par l'humain »)
   - `http-api.ts` — types seuls des échanges entre la page et le serveur. Aucun code exécuté, aucun import.
 - `src/server/`
   - `main.ts` — point de lancement et seul endroit qui assemble les couches : lit le chemin du carnet, construit `FileSystemNoteStore`, les cas d'usage, le serveur.
@@ -35,18 +35,18 @@ Noms tirés de la colonne « Code » de l'ontologie (`Notebook`, `Folder`, `Note
   - `messages.ts` — textes affichés, dont « Ce dossier n'existe plus » et « La note n'a pas pu être enregistrée ».
 - Hors `src/`
   - `package.json` — script `start` : `node --experimental-strip-types src/server/main.ts`.
-  - `.dependency-cruiser.cjs` — deux règles pour `src/contract/` (décision à valider).
+  - `.dependency-cruiser.cjs` — deux règles pour `src/contract/` (modification du contrôle décidée par l'humain le 2026-12-04, faite par le développeur).
   - `doc/architecture.md` — contrats, assemblage, service de la page, budgets proposés (mis à jour avec ce plan).
 
 ## Découpage
 
-Ordre de développement, en TDD. Chaque étape cite les critères qu'elle fait passer ; un critère qui dépend d'un point « À clarifier » est écrit avec la proposition par défaut, et le test change au seul endroit indiqué si l'humain tranche autrement.
+Ordre de développement, en TDD. Chaque étape cite les critères qu'elle fait passer ; les critères qui dépendaient d'un point à clarifier suivent les décisions de l'humain du 2026-12-04, chacune branchée au seul endroit indiqué.
 
 1. **Titre** (`domain/title.ts`) — `notes.afficher-carnet.titre`, `notes.afficher-carnet.titre-unicode`, `notes.afficher-carnet.fins-de-ligne-windows`, `notes.afficher-carnet.titre-marques-markdown`, `notes.afficher-carnet.note-vide` (partie titre).
 2. **Nom de fichier et égalité des noms** (`domain/file-name.ts`) — `notes.nommer-fichier.titre-simple`, `notes.nommer-fichier.caracteres-interdits`, `notes.nommer-fichier.titre-vide`, `notes.nommer-fichier.marques-markdown`, `notes.nommer-fichier.espaces-en-trop`, `notes.nommer-fichier.titre-long`, `notes.nommer-fichier.titre-unicode`, `notes.nommer-fichier.que-des-caracteres-interdits`, `notes.nommer-fichier.titre-en-points`.
 3. **Choix d'un nom libre** (`domain/choose-file-name.ts`) — `notes.eviter-doublon.meme-titre`, `notes.eviter-doublon.casse`, `notes.eviter-doublon.forme-unicode`, `notes.eviter-doublon.suffixe-deja-pris`, `notes.eviter-doublon.autre-dossier`, `notes.eviter-doublon.dossier-de-meme-nom`, `notes.eviter-doublon.equivalents-existants` (ces deux derniers aussi à l'étape 7).
 4. **Chemin de dossier et texte de note** (`domain/folder-path.ts`, `domain/note.ts`) — `notes.refuser-hors-carnet.chemin-remontant`, `notes.refuser-hors-carnet.chemin-absolu`, `notes.refuser-hors-carnet.chemin-remontant-masque` (partie chemin), `notes.creer-note.texte-vide`, `notes.creer-note.texte-tres-long` (limite).
-5. **Cas d'usage « créer une note »** avec un faux `NoteStore` (`application/create-note.ts`) — `notes.creer-note.dans-un-dossier` (logique), `notes.eviter-doublon.texte-inchange`, `notes.eviter-doublon.simultane`, `notes.eviter-doublon.simultane-casse`, `notes.refuser-ecrasement.fichier-apparu` (nom pris au moment de l'écriture → nouveau nom), `notes.ecrire-completement.nouvel-essai`, `notes.refuser-ecrasement.panne-apres-ecriture` (comportement par défaut : seconde note, rien d'écrasé).
+5. **Cas d'usage « créer une note »** avec un faux `NoteStore` (`application/create-note.ts`) — `notes.creer-note.dans-un-dossier` (logique), `notes.eviter-doublon.texte-inchange`, `notes.eviter-doublon.simultane`, `notes.eviter-doublon.simultane-casse`, `notes.refuser-ecrasement.fichier-apparu` (nom pris au moment de l'écriture → nouveau nom), `notes.ecrire-completement.nouvel-essai`, `notes.refuser-ecrasement.panne-apres-ecriture` (décidé le 2026-12-04 : seconde note, rien d'écrasé).
 6. **Cas d'usage « afficher le carnet »** avec un faux `NoteStore` (`application/show-notebook.ts`) — `notes.afficher-carnet.arborescence`, `notes.afficher-carnet.autres-fichiers`, `notes.afficher-carnet.carnet-vide` (données), `notes.afficher-carnet.note-illisible` (politique).
 7. **Stockage sur le disque** (`infrastructure/file-system-note-store.ts`), testé sur un carnet créé dans un dossier temporaire — `notes.creer-note.dans-un-dossier`, `notes.creer-note.a-la-racine`, `notes.creer-note.sous-dossier`, `notes.creer-note.texte-exact`, `notes.creer-note.texte-tres-long`, `notes.creer-note.dossier-disparu`, `notes.creer-note.dossier-devenu-fichier`, `notes.refuser-ecrasement.fichier-apparu`, `notes.refuser-ecrasement.fichier-apparu-casse`, `notes.ecrire-completement.panne`, `notes.ecrire-completement.disque-plein`, `notes.ecrire-completement.dossier-protege`, `notes.ecrire-completement.arret-brutal`, `notes.refuser-hors-carnet.lien-symbolique`, `notes.refuser-hors-carnet.lien-symbolique-fichier`, `notes.eviter-doublon.dossier-de-meme-nom`, `notes.afficher-carnet.arborescence`, `notes.afficher-carnet.autres-fichiers`, `notes.afficher-carnet.note-illisible`, `notes.afficher-carnet.lien-symbolique-exterieur`, `notes.afficher-carnet.fins-de-ligne-windows`. Les pannes (écriture au milieu, disque plein) sont injectées par le sous-ensemble de `fs` passé à l'adaptateur ; l'arrêt brutal est simulé en laissant un fichier temporaire non relié, puis en relisant le carnet. `notes.eviter-doublon.equivalents-existants` n'est testable sur le disque que s'il distingue la casse ou la forme Unicode : sinon le test du cas d'usage (étape 5) le couvre, et le test disque est ignoré avec sa raison.
 8. **API HTTP locale** (`server/http-server.ts`, `server/request-validation.ts`), testée par de vraies requêtes sur un serveur lancé sur un port libre — `notes.creer-note.demande-mal-formee`, `notes.refuser-hors-carnet.autre-site`, `notes.refuser-hors-carnet.autre-nom-de-machine`, `notes.refuser-hors-carnet.autre-machine` (adresse d'écoute `127.0.0.1` vérifiée), `notes.refuser-hors-carnet.chemin-remontant-masque` (`..` encodé dans l'adresse), et un test par chemin d'accès pour chaque règle critique (voir « Points d'entrée et règles »).
@@ -97,7 +97,7 @@ Source unique : `src/contract/http-api.ts` (types seuls), importé avec `import 
   { "root": { "path": "", "name": "", "folders": [ /* FolderView */ ], "notes": [ /* NoteView */ ] } }
   ```
   - `FolderView` : `{ "path": "Travail/Projets", "name": "Projets", "folders": FolderView[], "notes": NoteView[] }` ; `path` est le chemin relatif au carnet, séparé par `/`, tel que lu sur le disque.
-  - `NoteView` : `{ "kind": "note", "fileName": "Courses.md", "title": "Courses" }` ou `{ "kind": "unreadable", "fileName": "ancien.md" }` (forme gardée selon la réponse sur la note illisible).
+  - `NoteView` : `{ "kind": "note", "fileName": "Courses.md", "title": "Courses" }` ou `{ "kind": "unreadable", "fileName": "ancien.md" }` (décidé le 2026-12-04 : la note illisible est affichée par son nom de fichier).
   - Ordre : aucun ordre garanti par le serveur ; le tri est fait par la page (voir « Contrôle de cohérence avec le plan d'interface »).
 - 500 `{ "error": "read-failed" }` : le carnet lui-même est illisible ou a disparu.
 
@@ -107,15 +107,15 @@ Source unique : `src/contract/http-api.ts` (types seuls), importé avec `import 
 - Refus et échecs : `{ "error": <code> }`
   - 400 `invalid-request` — forme de la demande (`notes.creer-note.demande-mal-formee`).
   - 400 `outside-notebook` — chemin refusé par le métier, ou dossier qui est un lien symbolique.
-  - 400 `empty-note` — seulement si l'humain choisit de refuser une note vide.
+  - 400 `empty-note` — texte vide ou fait seulement d'espaces (décidé le 2026-12-04) → « La note est vide ».
   - 403 `forbidden` — hôte ou origine refusés (corps facultatif).
   - 404 `folder-missing` — dossier absent ou devenu fichier → « Ce dossier n'existe plus ».
-  - 413 `too-large` — texte au-delà de la taille maximale, ou corps de requête au-delà de la limite de lecture.
+  - 413 `too-large` — texte au-delà de la taille maximale (10 Mio, décidée le 2026-12-04), ou corps de requête au-delà de la limite de lecture → « La note est trop longue ».
   - 415 `unsupported-media-type` — corps qui n'est pas du JSON déclaré.
   - 500 `write-failed` — panne, disque plein, dossier protégé → « La note n'a pas pu être enregistrée ».
 
 ### Sur le disque
-- Fichier de note : texte tel que reçu, encodé en UTF-8, sans marque d'ordre des octets, fins de ligne non modifiées (proposition de la question sur le format ; branchement unique dans `note-policy.ts`).
+- Fichier de note : texte tel que reçu, encodé en UTF-8, sans marque d'ordre des octets, fins de ligne non modifiées (décidé le 2026-12-04 ; branchement unique dans `note-policy.ts`). Nom de fichier écrit en forme NFC.
 - Fichier temporaire : `.<identifiant aléatoire>.creating` dans le dossier de la note. Caché et sans extension `.md`, il n'est jamais affiché comme note.
 
 ### Service de la page
@@ -143,7 +143,7 @@ Chaque étape est dans le cas d'usage, sauf mention de l'adaptateur. « Rien » 
 11. Résultat renvoyé : le nom final réellement créé.
 
 - Arrêt brutal : avant l'étape 8, seul un temporaire caché peut rester ; après, la note est complète (`notes.ecrire-completement.arret-brutal`). Les temporaires restants ne sont pas supprimés automatiquement : ils peuvent contenir le seul exemplaire d'un texte.
-- Rejouable : non. Une seconde demande identique crée une seconde note (`Courses 2.md`), sans rien écraser. Si l'humain choisit qu'elle soit reconnue comme la même (`notes.refuser-ecrasement.panne-apres-ecriture`), le branchement est unique : un champ `requestId` ajouté au contrat, généré par la page pour chaque brouillon, et une mémoire des dernières créations dans `create-note.ts`.
+- Rejouable : non. Une seconde demande identique crée une seconde note (`Courses 2.md`), sans rien écraser : décidé par l'humain le 2026-12-04 (`notes.refuser-ecrasement.panne-apres-ecriture`). Aucun champ `requestId` n'est ajouté au contrat.
 - Appels simultanés : file d'attente. Les créations passent une par une dans le cas d'usage ; la séquence « lister les noms, choisir, créer » est donc d'un seul tenant pour tout ce qui passe par le serveur (`notes.eviter-doublon.simultane`, `notes.eviter-doublon.simultane-casse`). Contre un autre logiciel, le dernier rempart est la création exclusive de l'étape 8, complétée par le contrôle de l'étape 9.
 - Séquences « vérifier puis agir » :
   - nom libre puis création : protégée par la file et par la création exclusive ;
@@ -158,7 +158,7 @@ Chaque étape est dans le cas d'usage, sauf mention de l'adaptateur. « Rien » 
 - Délai maximal d'une requête : 30 s pour la création (texte jusqu'à 10 Mo), puis `failed` avec « La note n'a pas pu être enregistrée ». Le serveur n'annule pas une écriture commencée : la note peut exister après un délai dépassé, comme pour une réponse perdue.
 
 ### Afficher le carnet
-- Lecture seule. Un fichier illisible (droits, encodage non UTF-8 dans les octets lus) devient une entrée `unreadable`, sans bloquer le reste ; il n'est jamais modifié. Un dossier illisible est affiché vide et signalé de la même façon (point à confirmer avec la question sur la note illisible).
+- Lecture seule. Un fichier illisible (droits, encodage non UTF-8 dans les octets lus) devient une entrée `unreadable`, sans bloquer le reste ; il n'est jamais modifié. Un dossier illisible est affiché vide et signalé de la même façon (décidé le 2026-12-04 : note ou dossier illisible affiché grisé, avec son nom et la mention « illisible »).
 - Lecture des titres : 4 Kio au plus par fichier, coupés au premier saut de ligne ou au dernier caractère complet ; au plus 32 fichiers ouverts à la fois.
 - Appels simultanés : indépendants, sans état partagé.
 
@@ -166,47 +166,48 @@ Chaque étape est dans le cas d'usage, sauf mention de l'adaptateur. « Rien » 
 - `createNote` renvoie `{ folder, fileName, title }` : le nom réellement relié sur le disque à l'étape 8, pas le nom choisi à l'étape 6. Un refus ou un échec ne renvoie aucun nom. Consommateurs : le serveur (réponse 201) ; la page, qui insère la note dans l'arborescence affichée à partir de cette réponse seulement.
 - `showNotebook` renvoie l'arborescence telle que lue, avec les entrées illisibles distinguées. Consommateur : la page.
 
-## Points ouverts et endroit unique où ils se branchent
-Aucun n'est tranché ici. La proposition de la demande de changement est codée par défaut, et un test par point la fixe.
+## Décisions de l'humain et endroit unique où elles se branchent
+Toutes tranchées par l'humain le 2026-12-04, selon les propositions de la demande de changement. Un test par point les fixe.
 - Mot « Carnet » : nom de type `Notebook` et textes de la page (`web/messages.ts`) ; aucun effet sur la structure.
-- Règle de déduction du nom de fichier, longueur maximale, nom pour « /// », pour « .. », « . », « .config », forme Unicode du nom écrit : `fileNameFromTitle` dans `domain/file-name.ts`. Proposition codée : marques Markdown retirées, `/ \ : * ? " < > |` et caractères de contrôle remplacés par un tiret, espaces repliés et retirés aux bords, points de tête retirés, coupe à 100 caractères affichés sans couper un emoji, et au plus 200 octets UTF-8 suffixe compris (limite des disques : 255 octets), forme NFC, `Sans titre` si rien ne reste.
-- Le titre change-t-il le nom de fichier plus tard : hors de ce changement ; rien n'en dépend ici.
-- Choix du carnet : `server/main.ts` seulement (argument de lancement `npm start -- <chemin du carnet>`).
-- Format du fichier (marque d'ordre des octets, fins de ligne) : `noteFileContent(text)` dans `domain/note-policy.ts`, seule fonction qui donne les octets écrits. Proposition codée : texte inchangé, UTF-8 sans marque.
-- Titre affiché d'une note vide : `titleOf` (`domain/title.ts`). Proposition codée : « Sans titre ».
-- Marques Markdown retirées du titre affiché : `titleOf`, partagé par l'affichage et le nommage.
-- Présentation d'une note illisible : `showNotebook` décide de garder ou d'écarter les entrées `unreadable` ; la page les affiche selon le plan d'interface.
-- Note vide créée ou refusée : `validateNewNote` dans `domain/note-policy.ts`. Proposition codée : créée (`Sans titre.md`, fichier vide).
-- Taille maximale d'une note : constante `NOTE_MAX_BYTES` dans `domain/note-policy.ts` ; la limite de lecture du corps HTTP en est déduite (2 fois la taille, plus 1 Kio). Proposition : 10 Mio, au-dessus du critère de 5 Mo.
-- Seconde demande après une réponse perdue : voir « Erreurs et concurrence » ; par défaut, seconde note.
+- Règle de déduction du nom de fichier, longueur maximale, nom pour « /// », pour « .. », « . », « .config », forme Unicode du nom écrit : `fileNameFromTitle` dans `domain/file-name.ts`. Décidé : marques Markdown retirées, `/ \ : * ? " < > |` et caractères de contrôle remplacés par un tiret, espaces repliés et retirés aux bords, points de tête retirés, coupe à 100 caractères affichés sans couper un emoji, et au plus 200 octets UTF-8 suffixe compris (limite des disques : 255 octets), forme NFC, `Sans titre` si rien ne reste.
+- Le titre ne change pas le nom de fichier plus tard (décidé) : hors de ce changement ; rien n'en dépend ici.
+- Choix du carnet : `server/main.ts` seulement (argument de lancement `npm start -- <chemin du carnet>`) ; aucun choix dans la page (décidé).
+- Format du fichier : `noteFileContent(text)` dans `domain/note-policy.ts`, seule fonction qui donne les octets écrits. Décidé : texte inchangé, UTF-8 sans marque, fins de ligne non modifiées.
+- Titre affiché d'une note dont la première ligne est vide : `titleOf` (`domain/title.ts`). Décidé : « Sans titre ».
+- Marques Markdown retirées du titre affiché (décidé) : `titleOf`, partagé par l'affichage et le nommage.
+- Présentation d'une note illisible : `showNotebook` garde les entrées `unreadable` ; la page les affiche grisées, avec le nom de fichier et la mention « illisible » (décidé), selon le plan d'interface.
+- Note vide : `validateNewNote` dans `domain/note-policy.ts`. Décidé : texte vide ou fait seulement d'espaces refusé (`empty-note`, « La note est vide »).
+- Taille maximale d'une note : constante `NOTE_MAX_BYTES` dans `domain/note-policy.ts` ; la limite de lecture du corps HTTP en est déduite (2 fois la taille, plus 1 Kio). Décidé : 10 Mio ; au-delà `too-large`, « La note est trop longue ».
+- Seconde demande après une réponse perdue : voir « Erreurs et concurrence » ; décidé : seconde note.
 
 ## Données
 - Aucune base, aucune migration, aucun ancien format : les notes sont des fichiers Markdown, lus tels quels.
 - Modèles : `Note`, `FolderTree`, `FileName`, `Title`, `FolderPath`, `NoteText` dans `src/domain/`. Les noms lus sur le disque sont gardés tels quels (jamais normalisés) ; seul un nom écrit par l'application est normalisé.
 - Volumes visés (`doc/architecture.md`) : 10 000 notes et 500 dossiers. L'affichage lit 4 Kio par note, soit 40 Mio au plus, et renvoie environ 1 Mo de JSON. Créer une note lit les noms d'un seul dossier.
-- Budgets proposés, à valider (compromis de performance) : carnet affiché en moins de 1 s pour 10 000 notes et 500 dossiers sur un disque SSD ; note de 1 Mo créée en moins de 200 ms, réponse comprise. Mesure : test de performance hors suite rapide, sur un carnet généré.
-- Incohérence à lever : `doc/architecture.md` vise des notes de 1 Mo au plus, le critère `notes.creer-note.texte-tres-long` exige 5 Mo. La taille maximale proposée (10 Mio) couvre le critère.
+- Budgets décidés par l'humain le 2026-12-04 (compromis de performance) : carnet affiché en moins de 1 s pour 10 000 notes et 500 dossiers sur un disque SSD ; note de 1 Mo créée en moins de 200 ms, réponse comprise. Mesure : test de performance hors suite rapide, sur un carnet généré.
+- Incohérence à lever : `doc/architecture.md` vise des notes de 1 Mo au plus, le critère `notes.creer-note.texte-tres-long` exige 5 Mo. La taille maximale décidée (10 Mio) couvre le critère.
 
-## Décisions à faire valider par l'humain
-- **Dossier `src/contract/` et deux règles du sens des dépendances** (modification d'un contrôle). Problème résolu : `doc/architecture.md` demande une source unique des types partagés, or la page ne peut rien importer hors d'elle-même et le serveur ne peut pas importer la page. Règles proposées : `contrat-sans-dependance` (le contrat n'importe rien) ; `page-isolee` assouplie pour autoriser seulement les imports de types (`import type`) de `src/contract/` depuis `src/web/` (option `dependencyTypesNot: ["type-only"]`). Les types effacés, le navigateur ne charge jamais le contrat. Repli sans changement de règle : deux copies des types (page et serveur), et des exemples JSON communs dans `tests/contract/` contre lesquels les deux côtés sont testés.
-- **Liens symboliques jamais suivis**, même vers l'intérieur du carnet : plus strict que la règle `carnet.confinement`, et plus simple à garantir. Effet : un lien vers un dossier du carnet n'est pas affiché.
-- **Fichiers et dossiers cachés ignorés** (nom commençant par un point, comme `.git` ou `.obsidian`), et extension `.md` reconnue sans tenir compte de la casse (`NOTE.MD` est une note) : l'ontologie ne dit rien des deux.
-- **Budgets** de performance et **taille maximale** d'une note (ci-dessus).
-- **Port d'écoute** : fixe par défaut (`4319`), changeable au lancement, pour que l'adresse de la page reste la même d'un lancement à l'autre. Décision technique, signalée parce que l'origine acceptée en dépend.
+## Décisions validées par l'humain
+Toutes acceptées le 2026-12-04.
+- **Dossier `src/contract/` et deux règles du sens des dépendances** (modification d'un contrôle). Problème résolu : `doc/architecture.md` demande une source unique des types partagés, or la page ne peut rien importer hors d'elle-même et le serveur ne peut pas importer la page. Accepté, avec la modification du contrôle, faite par le développeur. Règles : `contrat-sans-dependance` (le contrat n'importe rien) ; `page-isolee` assouplie pour autoriser seulement les imports de types (`import type`) de `src/contract/` depuis `src/web/` (option `dependencyTypesNot: ["type-only"]`). Les types effacés, le navigateur ne charge jamais le contrat. Repli sans changement de règle : deux copies des types (page et serveur), et des exemples JSON communs dans `tests/contract/` contre lesquels les deux côtés sont testés.
+- **Liens symboliques jamais suivis**, même vers l'intérieur du carnet (accepté) : plus strict que la règle `carnet.confinement`, et plus simple à garantir. Effet : un lien vers un dossier du carnet n'est pas affiché.
+- **Fichiers et dossiers cachés ignorés** (nom commençant par un point, comme `.git` ou `.obsidian`), et extension `.md` reconnue sans tenir compte de la casse (`NOTE.MD` est une note) : acceptés, écrits dans l'ontologie.
+- **Budgets** de performance et **taille maximale** d'une note : acceptés (ci-dessus).
+- **Port d'écoute** : fixe par défaut (`4319`), changeable au lancement (accepté), pour que l'adresse de la page reste la même d'un lancement à l'autre. Décision technique, signalée parce que l'origine acceptée en dépend.
 - Aucune dépendance nouvelle. Les types de la page sont effacés par Node lui-même ; les tests de la page utilisent un faux document minimal. Si ce faux document ne suffit pas à tester la vue, l'alternative est `happy-dom` en dépendance de développement, à vérifier avant ajout (maintenance, sécurité, licence, dépendances indirectes).
 
 ## Manques signalés dans l'ontologie
-- Colonne « Appliquée où » vide pour `note.ecriture-complete` (règle critique : intégrité) et `dossier.noms-uniques` : valeurs proposées plus haut.
+- Colonne « Appliquée où » de `note.ecriture-complete` et `dossier.noms-uniques` : remplie dans l'ontologie avec les valeurs de ce plan.
 - « Ce qui peut entrer dans un conteneur » : seul le chemin « créer une note » existe ; le chemin de lecture (afficher le carnet) n'écrit rien, rien à ajouter. Le cas « deux fichiers existants de noms équivalents » est écrit dans « Identité » ; pour la création, le plan les traite comme deux noms pris, sans en choisir ni modifier aucun.
-- Rien sur les fichiers cachés, la casse de l'extension, les liens symboliques vers l'intérieur du carnet, ni les fichiers temporaires de l'application (voir « Décisions à faire valider »).
-- « Comportements par concept » › Note › « Données anciennes ou abîmées » : « Sans objet pour la création », mais l'affichage lit des notes posées par d'autres logiciels (encodage, fins de ligne, note vide, illisible) : à compléter.
+- Fichiers cachés, casse de l'extension, liens symboliques vers l'intérieur du carnet, fichiers temporaires de l'application : décidés et écrits dans l'ontologie (`carnet.elements-caches-ignores`, `carnet.liens-non-suivis`, `note.fichier-markdown`).
+- « Comportements par concept » › Note › « Données anciennes ou abîmées » : complétée dans l'ontologie (illisible signalée, jamais modifiée ; fins de ligne ; note vide).
 
 ## Risques
-- `stripTypeScriptTypes` est expérimentale dans Node 22 : avertissement au démarrage, comportement qui peut changer. Un seul module l'utilise ; repli décrit dans « Contrats ».
-- Lien physique indisponible sur certains disques (FAT, exFAT, certains partages réseau) : la création échouerait toujours (`write-failed`). Pas de repli automatique vers une écriture qui pourrait écraser ; à signaler à l'utilisateur au lancement si le carnet est sur un tel disque (test au démarrage proposé, hors de ce changement).
+- `stripTypeScriptTypes` est expérimentale dans Node 22 : avertissement au démarrage, comportement qui peut changer. Un seul module l'utilise ; repli décrit dans « Contrats » (accepté par l'humain le 2026-12-04).
+- Lien physique indisponible sur certains disques (FAT, exFAT, certains partages réseau) : la création échouerait toujours (`write-failed`). Pas de repli automatique vers une écriture qui pourrait écraser (limite acceptée par l'humain le 2026-12-04) ; à signaler à l'utilisateur au lancement si le carnet est sur un tel disque (test au démarrage proposé, hors de ce changement).
 - Dossier remplacé par un lien symbolique entre la vérification et l'écriture : non détecté (voir « Erreurs et concurrence »). Exige un logiciel local qui écrit déjà dans le carnet.
 - Deux serveurs lancés sur le même carnet : la file ne protège qu'un processus ; la création exclusive empêche tout écrasement, et le contrôle après création écarte les noms équivalents.
-- Fichiers temporaires laissés par un arrêt brutal : jamais supprimés automatiquement ; ils s'accumulent en fichiers cachés. Nettoyage à décider plus tard.
+- Fichiers temporaires laissés par un arrêt brutal : jamais supprimés automatiquement (limite acceptée par l'humain le 2026-12-04) ; ils s'accumulent en fichiers cachés. Nettoyage à traiter dans un autre changement.
 - Couverture de la page : la vue dépend d'un faux document ; si les tests deviennent fragiles, la dépendance `happy-dom` devient nécessaire (décision humaine).
 - Node 22.13.1 sur la machine de développement (déjà signalé par le choix de la stack).
 
@@ -215,7 +216,7 @@ Plan d'interface relu : compatible pour l'essentiel (contrat, codes d'erreur, é
 
 ### Incohérences
 - **Ordre d'une note insérée après enregistrement.** Le plan d'interface veut que la page ne trie pas (ordre fourni par le serveur) et que la note créée soit insérée « à sa place » dans son dossier : la page devrait donc trier pour placer la note, ou relire tout le carnet (jusqu'à 1 s et environ 1 Mo pour 10 000 notes) à chaque création. Résolution : le tri est une règle de présentation (ni l'ontologie ni la spécification n'en parlent) ; il passe entièrement dans la page, dans une seule fonction de `src/web/` (tri de l'arborescence reçue et placement d'une note insérée). Le serveur renvoie l'arborescence sans ordre garanti. Remplace la ligne « Ordre » du contrat `GET /api/notebook`. Ordre retenu, celui du plan d'interface : `Intl.Collator("fr", { sensitivity: "base", numeric: true })`, dossiers par nom puis notes par titre, notes illisibles par nom de fichier ; à égalité (« Courses » et « courses »), départage par nom de fichier, comparaison stricte, pour un ordre stable. Note ajoutée dans le plan d'interface. Coût mesuré à faire au test de performance : tri de 10 000 notes dans la page, compris dans le budget d'affichage proposé.
-- **Dossier illisible.** Ce plan prévoit un dossier illisible « affiché vide et signalé de la même façon » qu'une note illisible, mais le contrat `FolderView` n'a aucun champ pour le signaler et le plan d'interface n'a pas de ligne « dossier illisible ». Résolution technique : champ `"unreadable": true` facultatif dans `FolderView` (absent quand le dossier est lu). Présentation à compléter par le designer (proposition : même traitement que la note illisible, mention « illisible » écrite, pas de choix possible comme dossier de la note). Rattaché à la décision humaine sur la présentation d'une note illisible.
+- **Dossier illisible.** Ce plan prévoit un dossier illisible « affiché vide et signalé de la même façon » qu'une note illisible, mais le contrat `FolderView` n'a aucun champ pour le signaler et le plan d'interface n'a pas de ligne « dossier illisible ». Résolution technique : champ `"unreadable": true` facultatif dans `FolderView` (absent quand le dossier est lu). Présentation par le designer, selon la décision de l'humain du 2026-12-04 : même traitement que la note illisible (grisé, nom, mention « illisible » écrite), pas de choix possible comme dossier de la note.
 
 ### Points à compléter dans ce plan (sans effet sur le plan d'interface)
 - **État de la page** (`notebook-state.ts`), en plus des états décrits dans « Page — états explicites » :
@@ -228,10 +229,10 @@ Plan d'interface relu : compatible pour l'essentiel (contrat, codes d'erreur, é
 - **Titres longs.** Le titre renvoyé peut dépasser les 300 caractères prévus par le plan d'interface (première ligne lue jusqu'à 4 Kio). Le serveur ne le coupe pas ; la coupure sur 2 lignes est faite par l'affichage, le titre entier reste dans le nom accessible et l'info-bulle, comme prévu.
 - **Chemin affiché** (« Travail › Projets ») : la page découpe `path` du contrat sur `/` ; la racine `""` s'affiche « Carnet » (texte du catalogue). Aucun champ de plus dans le contrat.
 
-### Décisions humaines qui touchent les deux plans (non tranchées ici)
-- Présentation d'une note illisible, et donc d'un dossier illisible.
-- Raccourci Ctrl/Cmd + Entrée : sans effet sur ce plan (même commande, même protection contre le double envoi).
-- Comportement après enregistrement (lecture seule, « Nouvelle note ») : déjà couvert par l'état `saved` ci-dessus.
-- Taille maximale d'une note et texte du refus `too-large` : la taille reste dans `note-policy.ts`, le texte dans `messages.ts`.
-- Avertissement avant fermeture de la page avec du texte non enregistré : page seule, sans effet sur le serveur.
-- Note vide créée ou refusée : si refusée, le code `empty-note` existe déjà au contrat ; le texte affiché reste à écrire.
+### Décisions humaines qui touchent les deux plans (tranchées le 2026-12-04)
+- Présentation d'une note illisible, et d'un dossier illisible : grisé, avec son nom et la mention « illisible » ; jamais modifié.
+- Raccourci Cmd + Entrée (Ctrl + Entrée hors macOS) : accepté ; sans effet sur ce plan (même commande, même protection contre le double envoi).
+- Comportement après enregistrement (lecture seule, « Nouvelle note ») : accepté ; déjà couvert par l'état `saved` ci-dessus.
+- Taille maximale d'une note (10 Mio) et texte du refus `too-large` (« La note est trop longue ») : la taille reste dans `note-policy.ts`, le texte dans `messages.ts`.
+- Avertissement du navigateur avant fermeture de la page avec du texte non enregistré : accepté ; page seule, sans effet sur le serveur.
+- Note vide refusée : code `empty-note` du contrat, texte affiché « La note est vide ».

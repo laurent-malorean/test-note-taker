@@ -7,12 +7,16 @@ Créer, afficher, modifier, ranger, supprimer et rechercher les notes du carnet.
 Carnet, Dossier, Note, Titre, Nom de fichier.
 
 ## Couverture
-57 critères, 0 testés, 57 sans test.
+75 critères, 0 testés, 75 sans test.
 
 ## Exigences
 
 ### notes.afficher-carnet
-Le système doit afficher les dossiers et les notes du carnet, chaque note désignée par son titre.
+Règle appliquée : ontologie › note.titre-premiere-ligne
+Règle appliquée : ontologie › carnet.elements-caches-ignores
+Règle appliquée : ontologie › carnet.liens-non-suivis
+
+Le système doit afficher les dossiers et les notes du carnet choisi au lancement de l'application, chaque note désignée par son titre.
 
 #### Critères d'acceptation
 
@@ -20,6 +24,19 @@ Le système doit afficher les dossiers et les notes du carnet, chaque note dési
 - Étant donné un carnet qui contient le dossier « Travail », lui-même contenant le dossier « Projets », et une note à la racine du carnet
 - Quand l'utilisateur ouvre l'application
 - Alors il voit « Travail », « Projets » rangé dans « Travail », et la note à la racine
+- Test : ❌ aucun
+
+##### notes.afficher-carnet.carnet-introuvable
+- Étant donné l'application lancée avec un chemin qui n'existe pas, ou qui n'est pas un dossier, ou sans aucun chemin
+- Quand le serveur démarre
+- Alors il refuse de démarrer, affiche « Carnet introuvable : indiquez le chemin d'un dossier existant » et ne crée aucun dossier
+- Test : ❌ aucun
+
+##### notes.afficher-carnet.carnet-choisi-au-lancement
+- Étant donné l'application lancée avec le chemin du dossier « Mes notes », qui contient la note `Courses.md`
+- Quand l'utilisateur ouvre l'application
+- Alors il voit « Courses » à la racine du carnet, et aucun fichier hors de « Mes notes » n'est affiché
+- Et la page ne propose aucun choix d'un autre carnet
 - Test : ❌ aucun
 
 ##### notes.afficher-carnet.titre
@@ -53,17 +70,16 @@ Le système doit afficher les dossiers et les notes du carnet, chaque note dési
 - Test : ❌ aucun
 
 ##### notes.afficher-carnet.titre-marques-markdown
-- Étant donné une note dont la première ligne est « # Courses »
+- Étant donné trois notes dont les premières lignes sont « # Courses », « - Liste » et « > Citation »
 - Quand l'utilisateur ouvre l'application
-- Alors la note est affichée sous le titre « Courses »
-- ⚠ À clarifier : le titre affiché retire-t-il les marques Markdown de début de ligne (hypothèse de la spécification, question sur le nom de fichier) ?
+- Alors elles sont affichées sous les titres « Courses », « Liste » et « Citation »
+- Et le texte de chaque fichier est inchangé
 - Test : ❌ aucun
 
 ##### notes.afficher-carnet.note-vide
-- Étant donné une note dont le fichier est vide
+- Étant donné une note dont le fichier est vide, et une autre dont la première ligne est vide et la deuxième « Courses »
 - Quand l'utilisateur ouvre l'application
-- Alors la note est affichée et peut être désignée
-- ⚠ À clarifier : titre affiché pour une note vide (« Sans titre » ou nom de fichier) ?
+- Alors les deux notes sont affichées sous le titre « Sans titre »
 - Test : ❌ aucun
 
 ##### notes.afficher-carnet.note-illisible
@@ -71,8 +87,30 @@ Le système doit afficher les dossiers et les notes du carnet, chaque note dési
 - Et d'autres notes lisibles dans le même dossier
 - Quand l'utilisateur ouvre l'application
 - Alors les autres notes et les dossiers sont affichés normalement
+- Et la note illisible est affichée grisée, sous son nom de fichier, avec la mention « illisible »
 - Et le fichier illisible n'est ni modifié ni supprimé
-- ⚠ À clarifier : comment la note illisible est présentée (cachée, signalée) ?
+- Test : ❌ aucun
+
+##### notes.afficher-carnet.dossier-illisible
+- Étant donné le dossier « Archives » que le système n'a pas le droit de lire
+- Et le dossier « Travail », lisible
+- Quand l'utilisateur ouvre l'application
+- Alors « Travail » et son contenu sont affichés normalement
+- Et « Archives » est affiché grisé, sous son nom, avec la mention « illisible »
+- Et « Archives » n'est ni modifié ni supprimé
+- Test : ❌ aucun
+
+##### notes.afficher-carnet.elements-caches
+- Étant donné un carnet qui contient la note `Courses.md`, le fichier caché `.brouillon.md` et le dossier caché `.obsidian` contenant `Réglages.md`
+- Quand l'utilisateur ouvre l'application
+- Alors seule « Courses » est affichée
+- Et ni `.brouillon.md`, ni `.obsidian`, ni `Réglages.md` n'apparaissent
+- Test : ❌ aucun
+
+##### notes.afficher-carnet.extension-casse
+- Étant donné un carnet qui contient les fichiers `LISTE.MD` (première ligne « Liste ») et `Idées.Md` (première ligne « Idées »)
+- Quand l'utilisateur ouvre l'application
+- Alors « Liste » et « Idées » sont affichées comme notes
 - Test : ❌ aucun
 
 ##### notes.afficher-carnet.lien-symbolique-exterieur
@@ -80,8 +118,18 @@ Le système doit afficher les dossiers et les notes du carnet, chaque note dési
 - Quand l'utilisateur ouvre l'application
 - Alors « Secret » n'est pas affichée, et aucun fichier hors du carnet n'est lu
 - Test : ❌ aucun
+
+##### notes.afficher-carnet.lien-symbolique-interieur
+- Étant donné le dossier « Travail » contenant la note `Courses.md`
+- Et à la racine du carnet, le lien symbolique « Raccourci » vers « Travail » et le lien symbolique `Copie.md` vers `Travail/Courses.md`
+- Quand l'utilisateur ouvre l'application
+- Alors ni « Raccourci » ni `Copie.md` ne sont affichés
+- Et « Courses » n'est affichée qu'une fois, dans « Travail »
+- Test : ❌ aucun
 ### notes.creer-note
 Règle appliquée : ontologie › note.fichier-markdown
+Règle appliquée : ontologie › note.texte-non-vide
+Règle appliquée : ontologie › note.taille-maximale
 
 Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer son texte dans un nouveau fichier Markdown de ce dossier.
 
@@ -117,21 +165,48 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Étant donné un texte qui contient des accents, un emoji, des espaces en fin de ligne, des lignes vides et une tabulation
 - Quand l'utilisateur crée une note avec ce texte
 - Alors le fichier contient exactement ce texte, encodé en UTF-8, sans caractère ajouté ni retiré
-- ⚠ À clarifier : marque d'ordre des octets et fins de ligne écrites (question sur le format du fichier)
+- Et le fichier ne commence pas par une marque d'ordre des octets
+- Test : ❌ aucun
+
+##### notes.creer-note.fins-de-ligne
+- Étant donné un texte dont certaines lignes finissent par une fin de ligne Windows (retour chariot puis saut de ligne) et d'autres par un saut de ligne seul
+- Quand l'utilisateur crée une note avec ce texte
+- Alors chaque fin de ligne est écrite dans le fichier telle qu'elle a été saisie, sans conversion
 - Test : ❌ aucun
 
 ##### notes.creer-note.texte-vide
 - Étant donné une zone de texte entièrement vide
 - Quand l'utilisateur enregistre la note
-- Alors aucun fichier existant n'est modifié
-- ⚠ À clarifier : une note vide est-elle créée (`Sans titre.md` vide) ou la création est-elle refusée ?
+- Alors la création est refusée avec le message « La note est vide »
+- Et aucun fichier n'est créé ni modifié dans le carnet
+- Test : ❌ aucun
+
+##### notes.creer-note.texte-que-des-espaces
+- Étant donné une zone de texte qui ne contient que des espaces, des tabulations et des sauts de ligne
+- Quand l'utilisateur enregistre la note
+- Alors la création est refusée avec le message « La note est vide »
+- Et aucun fichier n'est créé ni modifié dans le carnet
+- Et le texte saisi reste à l'écran
 - Test : ❌ aucun
 
 ##### notes.creer-note.texte-tres-long
 - Étant donné un texte de 5 Mo
 - Quand l'utilisateur crée une note avec ce texte
 - Alors le fichier contient exactement ce texte
-- ⚠ À clarifier : taille maximale d'une note, et message au-delà
+- Test : ❌ aucun
+
+##### notes.creer-note.taille-maximale
+- Étant donné un texte de 10 Mio exactement (10 485 760 octets en UTF-8)
+- Quand l'utilisateur crée une note avec ce texte
+- Alors la note est créée, et le fichier contient exactement ce texte
+- Test : ❌ aucun
+
+##### notes.creer-note.texte-trop-long
+- Étant donné un texte de 10 485 761 octets en UTF-8 (un octet de plus que 10 Mio)
+- Quand l'utilisateur enregistre la note
+- Alors la création est refusée avec le message « La note est trop longue »
+- Et aucun fichier n'est créé ni modifié dans le carnet
+- Et le texte saisi reste à l'écran
 - Test : ❌ aucun
 
 ##### notes.creer-note.double-envoi
@@ -151,7 +226,30 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Étant donné une note enregistrée avec succès dans « Travail »
 - Quand la réponse du serveur arrive
 - Alors la note apparaît dans « Travail » sous son titre
-- Et le texte enregistré n'est pas perdu de l'écran
+- Et le texte enregistré reste affiché, en lecture seule
+- Et l'action « Nouvelle note » est proposée
+- Test : ❌ aucun
+
+##### notes.creer-note.nouvelle-note
+- Étant donné une note enregistrée avec succès dans « Travail », son texte affiché en lecture seule
+- Quand l'utilisateur choisit « Nouvelle note »
+- Alors la zone de texte est vide et modifiable
+- Et la prochaine note sera créée dans « Travail »
+- Et la note enregistrée reste dans « Travail », inchangée
+- Test : ❌ aucun
+
+##### notes.creer-note.raccourci-clavier
+- Étant donné une note prête à être enregistrée, le curseur dans la zone de texte
+- Quand l'utilisateur appuie sur Cmd + Entrée sous macOS, ou sur Ctrl + Entrée sur les autres systèmes
+- Alors la note est enregistrée, comme avec le bouton d'enregistrement
+- Et un second appui avant la réponse du serveur ne crée pas de seconde note
+- Test : ❌ aucun
+
+##### notes.creer-note.fermeture-texte-non-enregistre
+- Étant donné du texte saisi et pas encore enregistré
+- Quand l'utilisateur ferme la page ou la recharge
+- Alors le navigateur l'avertit que du texte n'est pas enregistré avant de fermer
+- Et aucun avertissement n'apparaît quand la zone de texte est vide ou que son texte vient d'être enregistré
 - Test : ❌ aucun
 
 ##### notes.creer-note.demande-mal-formee
@@ -169,8 +267,7 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 ### notes.nommer-fichier
 Règle appliquée : ontologie › note.nom-depuis-titre
 
-Quand l'utilisateur crée une note, le système doit déduire le nom de fichier de son titre.
-⚠ À clarifier : règle exacte de déduction (voir la proposition, question sur le nom de fichier).
+Quand l'utilisateur crée une note, le système doit déduire le nom de fichier de son titre : marques Markdown de début de ligne (`#`, `-`, `>`) retirées, caractères `/ \ : * ? " < > |` remplacés par un tiret, espaces en trop retirés, coupé à 100 caractères, écrit en forme Unicode composée (NFC), extension `.md` ; `Sans titre.md` si rien d'utilisable ne reste. Le nom de fichier est fixé à la création : modifier le titre plus tard ne le change pas.
 
 #### Critères d'acceptation
 
@@ -183,7 +280,13 @@ Quand l'utilisateur crée une note, le système doit déduire le nom de fichier 
 ##### notes.nommer-fichier.caracteres-interdits
 - Étant donné une note dont le titre est « Budget 2027/2028 : version 2 »
 - Quand l'utilisateur la crée
-- Alors son nom de fichier ne contient ni `/` ni `:` et reste lisible
+- Alors son nom de fichier est `Budget 2027-2028 - version 2.md`
+- Test : ❌ aucun
+
+##### notes.nommer-fichier.tous-caracteres-interdits
+- Étant donné une note dont le titre est « a/b\c:d*e?f"g<h>i|j »
+- Quand l'utilisateur la crée
+- Alors son nom de fichier est `a-b-c-d-e-f-g-h-i-j.md`
 - Test : ❌ aucun
 
 ##### notes.nommer-fichier.titre-vide
@@ -196,42 +299,51 @@ Quand l'utilisateur crée une note, le système doit déduire le nom de fichier 
 - Étant donné une note dont la première ligne est « # Courses »
 - Quand l'utilisateur la crée
 - Alors son nom de fichier est `Courses.md`, et la première ligne du fichier reste « # Courses »
-- ⚠ À clarifier : règle exacte de déduction (question sur le nom de fichier)
+- Et une note dont la première ligne est « - Liste » est nommée `Liste.md`, une note dont la première ligne est « > Citation » est nommée `Citation.md`
 - Test : ❌ aucun
 
 ##### notes.nommer-fichier.espaces-en-trop
 - Étant donné une note dont la première ligne est « ␠␠Courses␠␠du␠␠lundi␠␠ » (␠ : une espace)
 - Quand l'utilisateur la crée
-- Alors son nom de fichier ne commence ni ne finit par une espace : `Courses du lundi.md`
-- ⚠ À clarifier : règle exacte de déduction (question sur le nom de fichier)
+- Alors son nom de fichier est `Courses du lundi.md` : ni espace au début ou à la fin, ni espaces répétées
 - Test : ❌ aucun
 
 ##### notes.nommer-fichier.titre-long
-- Étant donné une note dont le titre fait 300 caractères
+- Étant donné une note dont le titre fait 300 lettres sans accent ni espace
 - Quand l'utilisateur la crée
-- Alors la note est créée, son nom de fichier est accepté par le disque et le texte du fichier garde le titre entier
-- ⚠ À clarifier : longueur maximale du nom de fichier (proposition : 100 caractères)
+- Alors son nom de fichier est fait des 100 premiers caractères du titre, suivis de `.md`
+- Et le texte du fichier garde le titre entier
+- Test : ❌ aucun
+
+##### notes.nommer-fichier.titre-long-emoji
+- Étant donné une note dont le titre fait 150 emojis
+- Quand l'utilisateur la crée
+- Alors la note est créée, sous un nom de fichier d'au plus 100 caractères avant `.md`, accepté par le disque
+- Et aucun emoji n'est coupé en deux dans le nom de fichier
 - Test : ❌ aucun
 
 ##### notes.nommer-fichier.titre-unicode
 - Étant donné une note dont le titre est « Café ☕ », saisi en forme Unicode décomposée
 - Quand l'utilisateur la crée
-- Alors son nom de fichier est `Café ☕.md`
-- ⚠ À clarifier : forme Unicode du nom de fichier écrit sur le disque (format des fichiers)
+- Alors son nom de fichier est `Café ☕.md`, écrit sur le disque en forme Unicode composée (NFC)
 - Test : ❌ aucun
 
 ##### notes.nommer-fichier.que-des-caracteres-interdits
 - Étant donné une note dont le titre est « /// »
 - Quand l'utilisateur la crée
-- Alors la note est créée dans le dossier choisi, sous un nom de fichier non vide d'extension `.md`
-- ⚠ À clarifier : nom exact (`---.md` ou `Sans titre.md`)
+- Alors la note est créée dans le dossier choisi, sous le nom de fichier `Sans titre.md`
 - Test : ❌ aucun
 
 ##### notes.nommer-fichier.titre-en-points
-- Étant donné une note dont le titre est « .. », « . » ou « .config »
+- Étant donné une note dont le titre est « .. » ou « . »
 - Quand l'utilisateur la crée dans « Travail »
-- Alors le fichier est créé dans « Travail », sous un nom qui ne commence pas par un point (fichier non caché)
-- ⚠ À clarifier : nom exact
+- Alors le fichier est créé dans « Travail », sous le nom `Sans titre.md`
+- Test : ❌ aucun
+
+##### notes.nommer-fichier.titre-point-initial
+- Étant donné une note dont le titre est « .config »
+- Quand l'utilisateur la crée dans « Travail »
+- Alors le fichier est créé dans « Travail », sous le nom `config.md` (fichier non caché)
 - Test : ❌ aucun
 ### notes.eviter-doublon
 Règle appliquée : ontologie › dossier.noms-uniques
@@ -323,10 +435,10 @@ Si un fichier apparaît sous le nom choisi entre le choix du nom et l'écriture,
 - Test : ❌ aucun
 
 ##### notes.refuser-ecrasement.panne-apres-ecriture
-- Étant donné une note dont le fichier est écrit, mais dont la confirmation n'arrive pas à la page
+- Étant donné une note de titre « Courses » écrite dans `Courses.md` dans « Travail », dont la confirmation n'arrive pas à la page
 - Quand l'utilisateur relance l'enregistrement
-- Alors aucun fichier existant n'est écrasé
-- ⚠ À clarifier : la seconde demande crée-t-elle une deuxième note (`Courses 2.md`) ou est-elle reconnue comme la même ?
+- Alors une deuxième note est créée sous `Courses 2.md`
+- Et `Courses.md` est inchangé, et aucun fichier existant n'est écrasé
 - Test : ❌ aucun
 ### notes.ecrire-completement
 Règle appliquée : ontologie › note.ecriture-complete
@@ -364,6 +476,15 @@ Si l'écriture d'une note échoue, alors le système doit annoncer l'échec et n
 - Quand l'utilisateur relance l'application
 - Alors le dossier contient soit la note complète, soit rien
 - Et aucun fichier partiel ou temporaire n'est affiché comme note
+- Et un fichier temporaire caché laissé par l'arrêt n'est pas supprimé automatiquement
+- Test : ❌ aucun
+
+##### notes.ecrire-completement.disque-sans-creation-exclusive
+- Étant donné un carnet sur un disque FAT ou exFAT, qui ne permet pas de créer une note sans risque d'écrasement
+- Quand l'utilisateur crée une note
+- Alors le système affiche « La note n'a pas pu être enregistrée »
+- Et aucun fichier existant n'est écrasé, et aucune note partielle n'est ajoutée au carnet
+- Et le texte saisi reste à l'écran
 - Test : ❌ aucun
 
 ##### notes.ecrire-completement.nouvel-essai
@@ -409,6 +530,12 @@ Si une création de note vise un emplacement en dehors du carnet, alors le syst�
 - Alors il refuse, et rien n'est écrit en dehors du carnet
 - Test : ❌ aucun
 
+##### notes.refuser-hors-carnet.lien-symbolique-interieur
+- Étant donné à la racine du carnet, le lien symbolique « Raccourci » vers le dossier « Travail » du carnet
+- Quand une demande de création dans « Raccourci » arrive au serveur
+- Alors il refuse, et rien n'est écrit dans « Travail » ni ailleurs
+- Test : ❌ aucun
+
 ##### notes.refuser-hors-carnet.lien-symbolique-fichier
 - Étant donné dans « Travail », un lien symbolique `Courses.md` qui pointe vers un fichier hors du carnet, existant ou non
 - Quand l'utilisateur crée dans « Travail » une note de titre « Courses »
@@ -430,12 +557,12 @@ Si une création de note vise un emplacement en dehors du carnet, alors le syst�
 ## Critères de succès
 - Une note créée s'ouvre dans un autre éditeur de texte avec exactement le texte saisi.
 - Aucune note n'est jamais écrasée ni perdue lors d'une création, quel que soit l'enchaînement.
-
-## Hypothèses
-- Le carnet est choisi au lancement de l'application (chemin donné au démarrage du serveur). (À valider avant archivage.)
-- La première ligne garde ses marques Markdown dans le texte, mais le titre affiché et le nom de fichier les retirent (« # Courses » donne le titre « Courses »). (À valider avant archivage.)
+- Le carnet s'affiche en moins de 1 s pour 10 000 notes et 500 dossiers.
+- Une note de 1 Mo est enregistrée en moins de 200 ms, réponse comprise.
 
 ## Hors périmètre
 - Modifier, déplacer, renommer, supprimer une note ; créer, renommer, supprimer un dossier.
 - La recherche.
 - Les images et pièces jointes.
+- Choisir ou changer de carnet depuis la page : le carnet est donné au lancement.
+- Supprimer les fichiers temporaires cachés laissés par un arrêt brutal.
