@@ -11,7 +11,7 @@ Les onze étapes du plan technique, dans l'ordre. Critères nouveaux (absents du
 - [x] Étape 4 — Chemin de dossier et texte de note (`domain/folder-path.ts`, `note-policy.ts`)
 - [x] Étape 5 — Cas d'usage « créer une note »
 - [x] Étape 6 — Cas d'usage « afficher le carnet »
-- [ ] Étape 7 — Stockage sur le disque
+- [x] Étape 7 — Stockage sur le disque
 - [ ] Étape « contrat partagé » — `src/contract/`, règles de dépendances, preuve du contrôle
 - [ ] Étape 8 — API HTTP locale
 - [ ] Étape 9 — Service de la page

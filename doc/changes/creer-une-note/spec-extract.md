@@ -18,7 +18,7 @@ Le système doit afficher les dossiers et les notes du carnet choisi au lancemen
 - Étant donné un carnet qui contient le dossier « Travail », lui-même contenant le dossier « Projets », et une note à la racine du carnet
 - Quand l'utilisateur ouvre l'application
 - Alors il voit « Travail », « Projets » rangé dans « Travail », et la note à la racine
-- Test : ✅ tests/application/show-notebook.test.ts
+- Test : ✅ tests/application/show-notebook.test.ts, tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.afficher-carnet.carnet-introuvable
 - Étant donné l'application lancée avec un chemin qui n'existe pas, ou qui n'est pas un dossier, ou sans aucun chemin
@@ -31,7 +31,7 @@ Le système doit afficher les dossiers et les notes du carnet choisi au lancemen
 - Quand l'utilisateur ouvre l'application
 - Alors il voit « Courses » à la racine du carnet, et aucun fichier hors de « Mes notes » n'est affiché
 - Et la page ne propose aucun choix d'un autre carnet
-- Test : ❌ aucun
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.afficher-carnet.titre
 - Étant donné une note dont le fichier s'appelle `a.md` et dont la première ligne est « Courses »
@@ -43,38 +43,38 @@ Le système doit afficher les dossiers et les notes du carnet choisi au lancemen
 - Étant donné un carnet sans dossier ni note
 - Quand l'utilisateur ouvre l'application
 - Alors il voit que le carnet est vide et comment créer sa première note
-- Test : ✅ tests/application/show-notebook.test.ts
+- Test : ✅ tests/application/show-notebook.test.ts, tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.afficher-carnet.autres-fichiers
 - Étant donné un carnet qui contient `liste.txt`, `photo.png` et la note `Courses.md`
 - Quand l'utilisateur ouvre l'application
 - Alors seule « Courses » est affichée comme note
-- Test : ❌ aucun
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.afficher-carnet.titre-unicode
 - Étant donné une note dont la première ligne est « Été 🌞 à Kraków »
 - Quand l'utilisateur ouvre l'application
 - Alors la note est affichée sous le titre « Été 🌞 à Kraków », sans caractère abîmé
-- Test : ✅ tests/domain/title.test.ts
+- Test : ✅ tests/domain/title.test.ts, tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.afficher-carnet.fins-de-ligne-windows
 - Étant donné une note écrite par un autre éditeur avec des fins de ligne Windows, dont la première ligne est « Courses »
 - Quand l'utilisateur ouvre l'application
 - Alors la note est affichée sous le titre « Courses », sans caractère invisible à la fin
-- Test : ✅ tests/domain/title.test.ts
+- Test : ✅ tests/domain/title.test.ts, tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.afficher-carnet.titre-marques-markdown
 - Étant donné trois notes dont les premières lignes sont « # Courses », « - Liste » et « > Citation »
 - Quand l'utilisateur ouvre l'application
 - Alors elles sont affichées sous les titres « Courses », « Liste » et « Citation »
 - Et le texte de chaque fichier est inchangé
-- Test : ✅ tests/domain/title.test.ts
+- Test : ✅ tests/domain/title.test.ts, tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.afficher-carnet.note-vide
 - Étant donné une note dont le fichier est vide, et une autre dont la première ligne est vide et la deuxième « Courses »
 - Quand l'utilisateur ouvre l'application
 - Alors les deux notes sont affichées sous le titre « Sans titre »
-- Test : ✅ tests/application/show-notebook.test.ts, tests/domain/title.test.ts
+- Test : ✅ tests/application/show-notebook.test.ts, tests/domain/title.test.ts, tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.afficher-carnet.note-illisible
 - Étant donné une note qui n'est pas encodée en UTF-8, ou que le système n'a pas le droit de lire
@@ -83,7 +83,7 @@ Le système doit afficher les dossiers et les notes du carnet choisi au lancemen
 - Alors les autres notes et les dossiers sont affichés normalement
 - Et la note illisible est affichée grisée, sous son nom de fichier, avec la mention « illisible »
 - Et le fichier illisible n'est ni modifié ni supprimé
-- Test : ✅ tests/application/show-notebook.test.ts
+- Test : ✅ tests/application/show-notebook.test.ts, tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.afficher-carnet.dossier-illisible
 - Étant donné le dossier « Archives » que le système n'a pas le droit de lire
@@ -92,26 +92,26 @@ Le système doit afficher les dossiers et les notes du carnet choisi au lancemen
 - Alors « Travail » et son contenu sont affichés normalement
 - Et « Archives » est affiché grisé, sous son nom, avec la mention « illisible »
 - Et « Archives » n'est ni modifié ni supprimé
-- Test : ✅ tests/application/show-notebook.test.ts
+- Test : ✅ tests/application/show-notebook.test.ts, tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.afficher-carnet.elements-caches
 - Étant donné un carnet qui contient la note `Courses.md`, le fichier caché `.brouillon.md` et le dossier caché `.obsidian` contenant `Réglages.md`
 - Quand l'utilisateur ouvre l'application
 - Alors seule « Courses » est affichée
 - Et ni `.brouillon.md`, ni `.obsidian`, ni `Réglages.md` n'apparaissent
-- Test : ❌ aucun
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.afficher-carnet.extension-casse
 - Étant donné un carnet qui contient les fichiers `LISTE.MD` (première ligne « Liste ») et `Idées.Md` (première ligne « Idées »)
 - Quand l'utilisateur ouvre l'application
 - Alors « Liste » et « Idées » sont affichées comme notes
-- Test : ❌ aucun
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.afficher-carnet.lien-symbolique-exterieur
 - Étant donné un dossier du carnet qui est un lien symbolique vers un dossier hors du carnet, contenant la note `Secret.md`
 - Quand l'utilisateur ouvre l'application
 - Alors « Secret » n'est pas affichée, et aucun fichier hors du carnet n'est lu
-- Test : ❌ aucun
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.afficher-carnet.lien-symbolique-interieur
 - Étant donné le dossier « Travail » contenant la note `Courses.md`
@@ -119,7 +119,7 @@ Le système doit afficher les dossiers et les notes du carnet choisi au lancemen
 - Quand l'utilisateur ouvre l'application
 - Alors ni « Raccourci » ni `Copie.md` ne sont affichés
 - Et « Courses » n'est affichée qu'une fois, dans « Travail »
-- Test : ❌ aucun
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
 
 ### notes.creer-note
 Règle appliquée : ontologie › note.fichier-markdown
@@ -135,39 +135,39 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Quand l'utilisateur crée dans « Travail » une note dont le texte est « Réunion\nOrdre du jour »
 - Alors un fichier `.md` existe dans « Travail », encodé en UTF-8, avec exactement ce texte
 - Et la note apparaît dans « Travail » sous le titre « Réunion »
-- Test : ✅ tests/application/create-note.test.ts
+- Test : ✅ tests/application/create-note.test.ts, tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.creer-note.a-la-racine
 - Étant donné un carnet
 - Quand l'utilisateur crée une note à la racine du carnet
 - Alors le fichier est créé à la racine du carnet
-- Test : ❌ aucun
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.creer-note.dossier-disparu
 - Étant donné le dossier « Travail », supprimé par un autre logiciel après l'ouverture de l'application
 - Quand l'utilisateur crée une note dans « Travail »
 - Alors la création est refusée avec le message « Ce dossier n'existe plus »
 - Et aucun dossier n'est recréé
-- Test : ✅ tests/application/create-note.test.ts
+- Test : ✅ tests/application/create-note.test.ts, tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.creer-note.sous-dossier
 - Étant donné le dossier « Projets » rangé dans « Travail »
 - Quand l'utilisateur crée dans « Projets » une note de titre « Lancement »
 - Alors le fichier est créé dans « Projets », et rien n'est créé dans « Travail » ni à la racine
-- Test : ❌ aucun
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.creer-note.texte-exact
 - Étant donné un texte qui contient des accents, un emoji, des espaces en fin de ligne, des lignes vides et une tabulation
 - Quand l'utilisateur crée une note avec ce texte
 - Alors le fichier contient exactement ce texte, encodé en UTF-8, sans caractère ajouté ni retiré
 - Et le fichier ne commence pas par une marque d'ordre des octets
-- Test : ✅ tests/domain/note-policy.test.ts
+- Test : ✅ tests/domain/note-policy.test.ts, tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.creer-note.fins-de-ligne
 - Étant donné un texte dont certaines lignes finissent par une fin de ligne Windows (retour chariot puis saut de ligne) et d'autres par un saut de ligne seul
 - Quand l'utilisateur crée une note avec ce texte
 - Alors chaque fin de ligne est écrite dans le fichier telle qu'elle a été saisie, sans conversion
-- Test : ✅ tests/domain/note-policy.test.ts
+- Test : ✅ tests/domain/note-policy.test.ts, tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.creer-note.texte-vide
 - Étant donné une zone de texte entièrement vide
@@ -188,13 +188,13 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Étant donné un texte de 5 Mo
 - Quand l'utilisateur crée une note avec ce texte
 - Alors le fichier contient exactement ce texte
-- Test : ✅ tests/domain/note-policy.test.ts
+- Test : ✅ tests/domain/note-policy.test.ts, tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.creer-note.taille-maximale
 - Étant donné un texte de 10 Mio exactement (10 485 760 octets en UTF-8)
 - Quand l'utilisateur crée une note avec ce texte
 - Alors la note est créée, et le fichier contient exactement ce texte
-- Test : ✅ tests/domain/note-policy.test.ts
+- Test : ✅ tests/domain/note-policy.test.ts, tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.creer-note.texte-trop-long
 - Étant donné un texte de 10 485 761 octets en UTF-8 (un octet de plus que 10 Mio)
@@ -258,7 +258,7 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Quand l'utilisateur crée une note dans « Travail »
 - Alors la création est refusée avec le message « Ce dossier n'existe plus »
 - Et le fichier « Travail » est inchangé
-- Test : ❌ aucun
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
 
 ### notes.nommer-fichier
 Règle appliquée : ontologie › note.nom-depuis-titre
@@ -316,31 +316,31 @@ Quand l'utilisateur crée une note, le système doit déduire le nom de fichier 
 - Quand l'utilisateur la crée
 - Alors la note est créée, sous un nom de fichier d'au plus 100 caractères avant `.md`, accepté par le disque
 - Et aucun emoji n'est coupé en deux dans le nom de fichier
-- Test : ✅ tests/domain/file-name.test.ts
+- Test : ✅ tests/domain/file-name.test.ts, tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.nommer-fichier.titre-unicode
 - Étant donné une note dont le titre est « Café ☕ », saisi en forme Unicode décomposée
 - Quand l'utilisateur la crée
 - Alors son nom de fichier est `Café ☕.md`, écrit sur le disque en forme Unicode composée (NFC)
-- Test : ✅ tests/domain/file-name.test.ts
+- Test : ✅ tests/domain/file-name.test.ts, tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.nommer-fichier.que-des-caracteres-interdits
 - Étant donné une note dont le titre est « /// »
 - Quand l'utilisateur la crée
 - Alors la note est créée dans le dossier choisi, sous le nom de fichier `Sans titre.md`
-- Test : ✅ tests/application/create-note.test.ts, tests/domain/file-name.test.ts
+- Test : ✅ tests/application/create-note.test.ts, tests/domain/file-name.test.ts, tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.nommer-fichier.titre-en-points
 - Étant donné une note dont le titre est « .. » ou « . »
 - Quand l'utilisateur la crée dans « Travail »
 - Alors le fichier est créé dans « Travail », sous le nom `Sans titre.md`
-- Test : ✅ tests/domain/file-name.test.ts
+- Test : ✅ tests/domain/file-name.test.ts, tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.nommer-fichier.titre-point-initial
 - Étant donné une note dont le titre est « .config »
 - Quand l'utilisateur la crée dans « Travail »
 - Alors le fichier est créé dans « Travail », sous le nom `config.md` (fichier non caché)
-- Test : ✅ tests/domain/file-name.test.ts
+- Test : ✅ tests/domain/file-name.test.ts, tests/infrastructure/file-system-note-store.test.ts
 
 ### notes.eviter-doublon
 Règle appliquée : ontologie › dossier.noms-uniques
@@ -353,7 +353,7 @@ Si le nom de fichier déduit du titre est déjà pris dans le dossier, alors le 
 - Étant donné une note `Courses.md` dans « Travail »
 - Quand l'utilisateur crée dans « Travail » une autre note de titre « Courses »
 - Alors la nouvelle note est enregistrée sous `Courses 2.md`, et `Courses.md` est inchangé
-- Test : ✅ tests/domain/choose-file-name.test.ts
+- Test : ✅ tests/domain/choose-file-name.test.ts, tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.eviter-doublon.casse
 - Étant donné une note `courses.md` dans « Travail »
@@ -396,14 +396,14 @@ Si le nom de fichier déduit du titre est déjà pris dans le dossier, alors le 
 - Étant donné un dossier nommé `Courses.md` dans « Travail »
 - Quand l'utilisateur crée dans « Travail » une note de titre « Courses »
 - Alors la note est enregistrée sous un autre nom de fichier, et rien n'est écrit dans le dossier `Courses.md`
-- Test : ✅ tests/domain/choose-file-name.test.ts
+- Test : ✅ tests/domain/choose-file-name.test.ts, tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.eviter-doublon.equivalents-existants
 - Étant donné deux fichiers `Café.md` dans « Travail », l'un en forme Unicode composée, l'autre décomposée (créés par un autre logiciel)
 - Quand l'utilisateur crée dans « Travail » une note de titre « Café »
 - Alors la nouvelle note est enregistrée sous un nom de fichier équivalent à aucun des deux
 - Et les deux fichiers existants sont inchangés
-- Test : ✅ tests/domain/choose-file-name.test.ts
+- Test : ✅ tests/domain/choose-file-name.test.ts, tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.eviter-doublon.simultane-casse
 - Étant donné le dossier « Travail » sans note
@@ -423,14 +423,14 @@ Si un fichier apparaît sous le nom choisi entre le choix du nom et l'écriture,
 - Quand la note est écrite
 - Alors `Courses.md` garde le texte de l'autre logiciel
 - Et la note est enregistrée sous un autre nom
-- Test : ✅ tests/application/create-note.test.ts
+- Test : ✅ tests/application/create-note.test.ts, tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.refuser-ecrasement.fichier-apparu-casse
 - Étant donné un autre logiciel qui crée `courses.md` dans « Travail » juste après que le système a choisi le nom `Courses.md`
 - Quand la note est écrite
 - Alors `courses.md` garde le texte de l'autre logiciel
 - Et la note est enregistrée sous un nom de fichier non équivalent
-- Test : ✅ tests/application/create-note.test.ts
+- Test : ✅ tests/application/create-note.test.ts, tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.refuser-ecrasement.panne-apres-ecriture
 - Étant donné une note de titre « Courses » écrite dans `Courses.md` dans « Travail », dont la confirmation n'arrive pas à la page
@@ -452,7 +452,7 @@ Si l'écriture d'une note échoue, alors le système doit annoncer l'échec et n
 - Alors le système affiche « La note n'a pas pu être enregistrée »
 - Et aucun fichier, complet ou partiel, n'est ajouté au carnet
 - Et le texte saisi reste à l'écran
-- Test : ❌ aucun
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.ecrire-completement.disque-plein
 - Étant donné un disque plein
@@ -460,7 +460,7 @@ Si l'écriture d'une note échoue, alors le système doit annoncer l'échec et n
 - Alors le système affiche « La note n'a pas pu être enregistrée »
 - Et aucun fichier, complet ou partiel, n'est ajouté au carnet
 - Et le texte saisi reste à l'écran
-- Test : ❌ aucun
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.ecrire-completement.dossier-protege
 - Étant donné le dossier « Travail », protégé en écriture par le système
@@ -468,7 +468,7 @@ Si l'écriture d'une note échoue, alors le système doit annoncer l'échec et n
 - Alors le système affiche « La note n'a pas pu être enregistrée »
 - Et rien n'est ajouté ni modifié dans « Travail »
 - Et le texte saisi reste à l'écran
-- Test : ❌ aucun
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.ecrire-completement.arret-brutal
 - Étant donné un arrêt brutal du serveur pendant l'écriture d'une note
@@ -476,7 +476,7 @@ Si l'écriture d'une note échoue, alors le système doit annoncer l'échec et n
 - Alors le dossier contient soit la note complète, soit rien
 - Et aucun fichier partiel ou temporaire n'est affiché comme note
 - Et un fichier temporaire caché laissé par l'arrêt n'est pas supprimé automatiquement
-- Test : ❌ aucun
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.ecrire-completement.disque-sans-creation-exclusive
 - Étant donné un carnet sur un disque FAT ou exFAT, qui ne permet pas de créer une note sans risque d'écrasement
@@ -484,7 +484,7 @@ Si l'écriture d'une note échoue, alors le système doit annoncer l'échec et n
 - Alors le système affiche « La note n'a pas pu être enregistrée »
 - Et aucun fichier existant n'est écrasé, et aucune note partielle n'est ajoutée au carnet
 - Et le texte saisi reste à l'écran
-- Test : ❌ aucun
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.ecrire-completement.nouvel-essai
 - Étant donné une création qui a échoué avec « La note n'a pas pu être enregistrée »
@@ -510,7 +510,7 @@ Si une création de note vise un emplacement en dehors du carnet, alors le syst�
 - Étant donné un dossier du carnet qui est un lien symbolique vers un dossier hors du carnet
 - Quand l'utilisateur crée une note dans ce dossier
 - Alors la création est refusée, et rien n'est écrit hors du carnet
-- Test : ❌ aucun
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.refuser-hors-carnet.autre-site
 - Étant donné une page d'un autre site ouverte dans le navigateur
@@ -534,14 +534,14 @@ Si une création de note vise un emplacement en dehors du carnet, alors le syst�
 - Étant donné à la racine du carnet, le lien symbolique « Raccourci » vers le dossier « Travail » du carnet
 - Quand une demande de création dans « Raccourci » arrive au serveur
 - Alors il refuse, et rien n'est écrit dans « Travail » ni ailleurs
-- Test : ❌ aucun
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.refuser-hors-carnet.lien-symbolique-fichier
 - Étant donné dans « Travail », un lien symbolique `Courses.md` qui pointe vers un fichier hors du carnet, existant ou non
 - Quand l'utilisateur crée dans « Travail » une note de titre « Courses »
 - Alors le fichier pointé n'est ni créé ni modifié
 - Et le lien est inchangé, et la note est enregistrée sous un autre nom de fichier
-- Test : ❌ aucun
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
 
 ##### notes.refuser-hors-carnet.autre-nom-de-machine
 - Étant donné une page d'un autre site qui joint le serveur local sous un nom de machine qui pointe vers l'ordinateur de l'utilisateur
