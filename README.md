@@ -1,0 +1,7 @@
+# test-note-taker
+
+Ce dépôt n'est pas un produit : c'est un **test grandeur nature d'un harnais de développement par agents IA**. Le harnais, [MALOREAN_DEVELOPER_TOOLBOX](https://github.com/laurent-malorean/MALOREAN_DEVELOPER_TOOLBOX), est une boîte à outils faite de fiches Markdown, de définitions d'agents (QA, architecte, designer, développeur, juge), d'une commande `/change` qui les enchaîne et de contrôles automatiques. Pour savoir s'il tient en pratique, il fallait lui faire construire une vraie application de bout en bout, et corriger le harnais là où il se trompe.
+
+L'application choisie est un gestionnaire de notes : chaque note est un fichier Markdown rangé dans un dossier de ton disque, lisible par n'importe quel éditeur. Une page dans le navigateur et un petit serveur local, écrits en TypeScript, permettent pour l'instant de voir le carnet et d'y créer une note. Le choix tient à ce qu'un fichier sur un disque cache beaucoup de pièges (doublons, majuscules, écritures simultanées, dossiers supprimés, liens vers l'extérieur) qui éprouvent les règles du harnais.
+
+Ce qui compte ici, c'est donc moins le code que ce qui l'entoure : l'ontologie (`doc/ontology/`), la spécification (`doc/specs/`), les plans et les verdicts du juge de chaque changement (`doc/changes/`), et la copie du harnais installée dans le projet (`doc/toolbox/`, `.claude/`, `tools/toolbox-checks/`). Pour lancer l'application : `npm ci`, puis `npm start -- <chemin d'un dossier de notes de test>`. Ne la pointe jamais sur tes vraies notes.
