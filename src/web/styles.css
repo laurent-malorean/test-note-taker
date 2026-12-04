@@ -104,8 +104,9 @@ body {
 
 .message { display: flex; align-items: center; gap: var(--espace-2); }
 .message:empty { display: none; }
-.message-box { min-height: var(--hauteur-message); }
+.message-box { flex: 0 0 auto; min-height: var(--hauteur-message); }
 .message-box .message { min-height: var(--hauteur-message); padding: 0 var(--espace-3); border-radius: var(--rayon); }
+.message-text { min-width: 0; overflow-wrap: anywhere; }
 .message-info { color: var(--texte-secondaire); }
 .message-success { color: var(--succes); background: var(--succes-fond); }
 .message-error { color: var(--danger); background: var(--danger-fond); }

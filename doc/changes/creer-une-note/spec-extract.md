@@ -223,7 +223,7 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Alors la note apparaît dans « Travail » sous son titre
 - Et le texte enregistré reste affiché, en lecture seule
 - Et l'action « Nouvelle note » est proposée
-- Test : ✅ tests/web/notebook-state.test.ts, tests/web/page.test.ts
+- Test : ✅ tests/web/notebook-state.test.ts, tests/web/page.test.ts, tests/web/styles.test.ts
 
 ##### notes.creer-note.nouvelle-note
 - Étant donné une note enregistrée avec succès dans « Travail », son texte affiché en lecture seule
