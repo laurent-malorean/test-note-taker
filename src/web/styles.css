@@ -1,0 +1,127 @@
+/* Seul endroit où une valeur de couleur, de taille ou d'espacement est écrite.
+   Constantes : doc/design/design-constants.md. Thème foncé. Aucun style n'est écrit dans les éléments. */
+:root {
+  --surface: #1b1e23;
+  --surface-secondaire: #14161a;
+  --surface-selection: #263345;
+  --texte: #e6e8eb;
+  --texte-secondaire: #a3aab4;
+  --bordure-champ: #79818c;
+  --bordure-separation: #343a42;
+  --accent: #78b0e8;
+  --accent-survol: #9cc6f0;
+  --danger: #f28b82;
+  --danger-fond: #3a1f1e;
+  --succes: #6fcf8e;
+  --succes-fond: #1a3324;
+
+  --police-interface: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --police-note: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --texte-petit: 0.8125rem;
+  --texte-courant: 0.9375rem;
+  --titre-zone: 1.0625rem;
+  --interligne: 1.5;
+  --interligne-note: 1.6;
+
+  --espace-1: 4px;
+  --espace-2: 8px;
+  --espace-3: 12px;
+  --espace-4: 16px;
+  --espace-5: 24px;
+  --espace-6: 32px;
+  --hauteur-controle: 32px;
+  --rayon: 6px;
+  --largeur-carnet: 280px;
+  --largeur-colonne: 720px; /* 80 caractères de la police à chasse fixe */
+  --retrait-niveau: 16px;
+  --hauteur-message: 40px;
+  --focus: 2px solid var(--accent);
+  --decalage-focus: 2px;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  min-width: 720px;
+  min-height: 480px;
+  background: var(--surface);
+  color: var(--texte);
+  font-family: var(--police-interface);
+  font-size: var(--texte-courant);
+  line-height: var(--interligne);
+}
+#app { height: 100%; }
+:focus-visible { outline: var(--focus); outline-offset: var(--decalage-focus); }
+
+.layout { display: flex; height: 100%; }
+.panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: var(--espace-4); }
+.panel-title { margin: 0 0 var(--espace-3); font-size: var(--titre-zone); font-weight: 700; }
+.panel-notebook { flex: 0 0 clamp(240px, 25%, 360px); background: var(--surface-secondaire); border-inline-end: 1px solid var(--bordure-separation); }
+.panel-note { flex: 1 1 auto; background: var(--surface); }
+
+.tree-area { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.tree { list-style: none; margin: 0; padding: 0; }
+.row {
+  display: flex; align-items: center; gap: var(--espace-2);
+  min-height: var(--hauteur-controle); padding-inline-end: var(--espace-2);
+  border-inline-start: 3px solid transparent; border-radius: var(--rayon);
+  cursor: default;
+}
+.row-folder { cursor: pointer; }
+.row.is-selected { background: var(--surface-selection); border-inline-start-color: var(--accent); }
+.row-unreadable { color: var(--texte-secondaire); }
+.row-label { flex: 1 1 auto; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.row-badge { flex: 0 0 auto; font-size: var(--texte-petit); color: var(--texte-secondaire); }
+.row-badge-new { color: var(--accent); }
+.row-toggle { display: inline-flex; width: 16px; height: 16px; }
+.row-toggle .icon { transition: none; }
+.row-toggle.is-open .icon { transform: rotate(90deg); }
+.level-0 { padding-inline-start: var(--espace-2); }
+.level-1 { padding-inline-start: calc(var(--espace-2) + 1 * var(--retrait-niveau)); }
+.level-2 { padding-inline-start: calc(var(--espace-2) + 2 * var(--retrait-niveau)); }
+.level-3 { padding-inline-start: calc(var(--espace-2) + 3 * var(--retrait-niveau)); }
+.level-4 { padding-inline-start: calc(var(--espace-2) + 4 * var(--retrait-niveau)); }
+.level-5 { padding-inline-start: calc(var(--espace-2) + 5 * var(--retrait-niveau)); }
+.level-6 { padding-inline-start: calc(var(--espace-2) + 6 * var(--retrait-niveau)); }
+.level-7 { padding-inline-start: calc(var(--espace-2) + 7 * var(--retrait-niveau)); }
+.level-8 { padding-inline-start: calc(var(--espace-2) + 8 * var(--retrait-niveau)); }
+
+.icon { flex: 0 0 auto; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.icon-spinner { animation: tourner 1s linear infinite; }
+@keyframes tourner { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .icon-spinner { animation: none; } }
+
+.target { margin: 0; font-size: var(--texte-courant); overflow-wrap: anywhere; }
+.help { margin: var(--espace-1) 0 var(--espace-3); font-size: var(--texte-petit); color: var(--texte-secondaire); }
+.note-column { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; width: 100%; max-width: var(--largeur-colonne); align-self: center; }
+.note-text {
+  flex: 1 1 auto; min-height: 12lh; width: 100%; resize: none;
+  padding: var(--espace-3); background: var(--surface); color: var(--texte);
+  border: 1px solid var(--bordure-champ); border-radius: var(--rayon);
+  font-family: var(--police-note); font-size: var(--texte-courant); line-height: var(--interligne-note);
+}
+.note-text.is-invalid { border-color: var(--danger); }
+
+.message { display: flex; align-items: center; gap: var(--espace-2); }
+.message:empty { display: none; }
+.message-box { flex: 0 0 auto; min-height: var(--hauteur-message); }
+.message-box .message { min-height: var(--hauteur-message); padding: 0 var(--espace-3); border-radius: var(--rayon); }
+.message-text { min-width: 0; overflow-wrap: anywhere; }
+.message-info { color: var(--texte-secondaire); }
+.message-success { color: var(--succes); background: var(--succes-fond); }
+.message-error { color: var(--danger); background: var(--danger-fond); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.actions { display: flex; justify-content: flex-end; gap: var(--espace-2); width: 100%; }
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--espace-2);
+  min-width: 96px; height: var(--hauteur-controle); padding: 0 var(--espace-4);
+  border: 1px solid transparent; border-radius: var(--rayon);
+  font: inherit; cursor: pointer;
+}
+.button-primary { min-width: 12rem; background: var(--accent); color: var(--surface); }
+.button-primary:hover, .button-primary:active { background: var(--accent-survol); }
+.button-secondary { background: transparent; color: var(--texte); border-color: var(--bordure-champ); }
+.button:disabled { background: var(--surface-secondaire); color: var(--texte-secondaire); border-color: var(--bordure-separation); cursor: default; }
+.actions .button-secondary { order: -1; }
+[hidden] { display: none !important; }

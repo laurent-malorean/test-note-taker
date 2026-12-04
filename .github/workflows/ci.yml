@@ -1,0 +1,48 @@
+name: ci
+
+# Sur une pull request, GitHub teste la version fusionnée avec main.
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 2 * * *" # nuit : mutation complète
+
+permissions:
+  contents: read
+
+jobs:
+  controles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # historique complet : secrets et point de départ de la branche
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Installation depuis le fichier de verrouillage
+        run: npm ci --ignore-scripts
+      - name: Contrôles communs de la boîte à outils
+        run: |
+          for c in vocabulary traceability exceptions decisions; do
+            python3 tools/toolbox-checks/toolbox_checks.py "$c"
+          done
+      - name: Types, sens des dépendances, directives natives, tests et couverture
+        run: npm run --silent check
+      - name: Failles connues (hautes et critiques)
+        run: npm run --silent audit
+      - name: Secrets dans tout l'historique
+        run: |
+          curl -sSL -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          ./gitleaks git --redact --no-banner
+      - name: Test de mutation du code métier
+        run: |
+          if [ -n "$(find src/domain src/application -name '*.ts' 2>/dev/null)" ]; then
+            npm run --silent mutation
+          else
+            echo "Aucun code métier : mutation sans objet"
+          fi

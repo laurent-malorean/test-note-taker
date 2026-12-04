@@ -13,7 +13,7 @@ Projet pilote de la boîte à outils MALOREAN_DEVELOPER_TOOLBOX : il sert à vé
 - Profil : application interactive, locale. Une page dans le navigateur et un petit serveur local qui lit et écrit les fichiers ; aucune exposition au réseau (écoute sur la machine seule).
 - Données : notes personnelles de l'utilisateur. Effets irréversibles : suppression d'une note ou d'un dossier, écrasement d'un fichier.
 - Hors périmètre : images et pièces jointes, synchronisation entre appareils, partage, plusieurs utilisateurs. On reprend l'idée d'une application de notes, jamais l'apparence d'un produit existant.
-- Stack : à décider avec l'architecte lors du démarrage (décision humaine) ; les commandes ci-dessous seront remplies alors.
+- Stack : TypeScript sur Node.js 22 ou plus, sans framework pour l'instant ; décision et outillage dans `doc/changes/archive/2026-12-04-choix-de-la-stack/proposal.md`.
 
 ## Boîte à outils
 
@@ -39,7 +39,10 @@ Projet pilote de la boîte à outils MALOREAN_DEVELOPER_TOOLBOX : il sert à vé
 
 ## Règles critiques
 
-Les règles de l'ontologie dont la violation coûte le plus (intégrité des notes, action irréversible), par leur identifiant. Elles restent écrites dans l'ontologie, à écrire au démarrage.
+Les règles de l'ontologie dont la violation coûte le plus (intégrité des notes, action irréversible), par leur identifiant. Elles restent écrites dans l'ontologie.
+- `note.jamais-ecrasee` : créer une note n'écrase jamais un fichier existant.
+- `note.ecriture-complete` : un fichier de note sur le disque est toujours complet.
+- `carnet.confinement` : rien n'est lu ni écrit en dehors du carnet, liens symboliques compris.
 
 ## Décisions réservées à l'humain
 
@@ -56,37 +59,38 @@ L'agent décide seul : écran classique assemblé avec les composants et patrons
 
 ## Commandes
 
-- Installer depuis un clone propre : `<commande>`
-- Lancer l'application : `<commande>`
-- Contrôles rapides (mise en forme, analyse, tests de la partie touchée) : `<commande>`
-- Suite complète : `<commande>`
-- Couverture lignes et branches : `<commande>`
-- Mutation des fichiers modifiés : `<commande>`
-- Mutation complète (nuit) : `<commande>`
+- Installer depuis un clone propre : `npm ci` (scripts d'installation désactivés par `.npmrc`)
+- Lancer l'application : `npm start -- <chemin du carnet>` (dossier existant, jamais créé ; sinon refus « Carnet introuvable : indiquez le chemin d'un dossier existant ») ; page à l'adresse affichée, `http://127.0.0.1:4319/` par défaut, port changeable par la variable `NOTES_PORT`
+- Contrôles rapides (types et tests de la partie touchée) : `npm run typecheck` puis `npx vitest run <fichiers de test>`
+- Suite complète, avec types, sens des dépendances et directives natives : `npm run check`
+- Couverture lignes et branches, seuils compris : `npm run coverage`
+- Mutation des fichiers modifiés : `npm run mutation -- --mutate <fichiers>`
+- Mutation complète (nuit, en CI) : `npm run mutation`
+- Secrets : `npm run secrets` (fichiers indexés) ; failles des dépendances : `npm run audit`
 - Contrôles communs : `python3 tools/toolbox-checks/toolbox_checks.py commit` (lancé par le hook git)
 - Livraison d'un changement : `python3 tools/toolbox-checks/toolbox_checks.py release doc/changes/<nom> --archive`
 
 ## Seuils
 
 Ceux du flux de développement, ou plus hauts ; jamais plus bas sans décision écrite. Aucun recul accepté.
-- Code métier (domaine, cas d'usage) : lignes ≥ 90 %, branches ≥ 90 %, mutants détectés ≥ 80 %.
+- Code métier (domaine, cas d'usage) et code qui applique les règles critiques (stockage disque, serveur) : lignes ≥ 90 %, branches ≥ 90 %, mutants détectés ≥ 80 %.
 - Reste du code : lignes ≥ 80 %, branches ≥ 80 %.
 - Exigences : 100 % des critères et des règles testables ont un test.
-- Code exclu de la mesure : <code généré, configuration — liste exacte dans la configuration de l'outil>.
+- Code exclu de la mesure : aucun ; la mesure porte sur `src/` et `tools/*.ts` (`vitest.config.ts`).
 
 ## Interface
 
 - Lois UI : `doc/toolbox/design/ux-ui/law-of-ui.md` ; architecture de l'interface : `doc/toolbox/design/ux-ui/ui-architecture.md`.
-- Constantes de design (tokens, typographie, espacements) : `<chemin>`
-- Catalogue des composants et patrons d'écran : `<chemin>`
-- Largeurs supportées : minimale `<px>`, maximale `<px>`.
+- Constantes de design (couleurs, typographie, espacements, largeurs supportées) : `doc/design/design-constants.md`, écrites en propriétés CSS dans `src/web/styles.css` seulement.
+- Catalogue des composants et patron « liste et détail » : `doc/design/components.md`. Textes affichés : `src/web/messages.ts`.
+- Aucun style n'est écrit dans un élément (politique de sécurité du contenu) ; tout passe par des classes de `src/web/styles.css`.
 
 ## Environnements et données de test
 
 - Machine locale uniquement.
-- Données de test : dossiers de notes créés par les tests dans un répertoire temporaire, jamais le dossier de notes réel de l'utilisateur.
+- Données de test : carnets créés par les tests dans un dossier temporaire, jamais le carnet réel de l’utilisateur.
 
 ## Droits de l'agent et limites
 
-- L'agent lance les tests et l'application en local. Il ne lit ni n'écrit jamais le dossier de notes réel de l'utilisateur.
+- L'agent lance les tests et l'application en local. Il ne lit ni n'écrit jamais le carnet réel de l’utilisateur.
 - Jamais de contournement d'un contrôle (`--no-verify`, test désactivé, seuil baissé).

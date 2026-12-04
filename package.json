@@ -1,0 +1,31 @@
+{
+  "name": "test-note-taker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --experimental-strip-types --disable-warning=ExperimentalWarning src/server/main.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "deps": "sh tools/deps.sh",
+    "exceptions": "node --experimental-strip-types --no-warnings tools/native-exceptions.ts",
+    "secrets": "gitleaks git --pre-commit --staged --redact --no-banner",
+    "secrets:history": "gitleaks git --redact --no-banner",
+    "audit": "npm audit --audit-level=high",
+    "mutation": "stryker run",
+    "check": "npm run typecheck && npm run deps && npm run exceptions && npm run coverage"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
+    "@types/node": "22.20.7",
+    "@vitest/coverage-v8": "5.1.2",
+    "dependency-cruiser": "18.9.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}
