@@ -12,7 +12,7 @@ Fiche suivie : `doc/toolbox/developer/driven-development/project-bootstrap.md`. 
 - **Installer la boîte à outils** — fait. Hook : les contrôles communs sont appelés depuis le hook `pre-commit` existant, après la garde d'identité (`core.hooksPath` aurait désactivé cette garde). `test_paths` : `tests`.
 - **Isoler le travail** — fait : branche par changement ; ce démarrage est sur la branche `demarrage`.
 - **Architecture** — prouvée : `doc/architecture.md` ; sens des dépendances contrôlé et refusé sur une violation volontaire (3 erreurs). Partiel : budgets de performance à fixer avec la première fonction.
-- **Sécurité** — prouvée : `doc/security.md` ; détecteur de secrets refusant un faux jeton indexé ; audit des failles. Partiel : risques acceptés à valider par l'humain.
+- **Sécurité** — prouvée : `doc/security.md` ; détecteur de secrets refusant un faux jeton indexé ; audit des failles. Risques acceptés par l'humain le 2026-12-04.
 - **Chaîne de contrôle** — prouvée en local :
   - commit (7,4 secondes mesurées) : types, sens des dépendances, directives natives sans motif et leur compte par famille, tests avec couverture et seuils, contrôles communs, secrets ;
   - seuil de couverture du métier refusé sur un test trop faible (branches 50 % pour 90 % exigés), seuil de mutation refusé (score 54,55 % pour 80 %), sur des fichiers temporaires retirés ensuite ;
@@ -25,9 +25,8 @@ Fiche suivie : `doc/toolbox/developer/driven-development/project-bootstrap.md`. 
 
 ## Limites
 
-- La décision de stack attend sa validation humaine (`doc/changes/choix-de-la-stack/proposal.md`) ; l'index des décisions sera créé avec l'ontologie, à la première fonction.
 - Node 22.13.1 en local, plus ancien que ce que demandent certaines dépendances de Stryker (22.18).
 
 ## Prochaine étape autorisée
 
-Après validation de la décision de stack : `/change créer une note dans un dossier`.
+`/change créer une note dans un dossier` (décision de stack validée le 2026-12-04, `doc/changes/archive/2026-12-04-choix-de-la-stack/`).

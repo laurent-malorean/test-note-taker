@@ -13,7 +13,7 @@ Projet pilote de la boîte à outils MALOREAN_DEVELOPER_TOOLBOX : il sert à vé
 - Profil : application interactive, locale. Une page dans le navigateur et un petit serveur local qui lit et écrit les fichiers ; aucune exposition au réseau (écoute sur la machine seule).
 - Données : notes personnelles de l'utilisateur. Effets irréversibles : suppression d'une note ou d'un dossier, écrasement d'un fichier.
 - Hors périmètre : images et pièces jointes, synchronisation entre appareils, partage, plusieurs utilisateurs. On reprend l'idée d'une application de notes, jamais l'apparence d'un produit existant.
-- Stack : TypeScript sur Node.js 22 ou plus, sans framework pour l'instant ; décision et outillage dans `doc/changes/choix-de-la-stack/proposal.md`.
+- Stack : TypeScript sur Node.js 22 ou plus, sans framework pour l'instant ; décision et outillage dans `doc/changes/archive/2026-12-04-choix-de-la-stack/proposal.md`.
 
 ## Boîte à outils
 

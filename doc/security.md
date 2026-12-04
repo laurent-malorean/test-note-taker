@@ -32,4 +32,4 @@ Une page. Règles générales : `doc/toolbox/developer/security/code-security.md
 
 ## Risques acceptés
 
-- 5 failles modérées dans les outils de développement (test de mutation), sans correctif publié le 2026-12-04 : déni de service sur des motifs de fichiers et sur l'analyse de requêtes, dans des outils jamais exposés. Acceptées par : à valider par l'humain.
+- 5 failles modérées dans les outils de développement (test de mutation), sans correctif publié le 2026-12-04 : déni de service sur des motifs de fichiers et sur l'analyse de requêtes, dans des outils jamais exposés. Acceptées par l'humain le 2026-12-04, avec la décision `archive/2026-12-04-choix-de-la-stack`.

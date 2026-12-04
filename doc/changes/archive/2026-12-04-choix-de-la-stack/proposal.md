@@ -28,6 +28,8 @@ Aucun framework pour le serveur ni pour la page à ce stade : la première fonct
 - Conséquences : un seul langage à maîtriser ; le serveur s'appuie sur les modules de Node. À surveiller : Node 22.13.1 sur la machine de développement est plus ancien que ce que demandent certaines dépendances de Stryker (22.18) ; tout fonctionne le 2026-12-04, mais la mise à jour de Node est à prévoir.
 - Remplace : aucune
 
+Validée le : 2026-12-04
+
 ## Impacts
 - Ontologie : aucun
 - Spécification : aucune
