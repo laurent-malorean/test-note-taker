@@ -73,7 +73,7 @@ L'agent décide seul : écran classique assemblé avec les composants et patrons
 ## Seuils
 
 Ceux du flux de développement, ou plus hauts ; jamais plus bas sans décision écrite. Aucun recul accepté.
-- Code métier (domaine, cas d'usage) : lignes ≥ 90 %, branches ≥ 90 %, mutants détectés ≥ 80 %.
+- Code métier (domaine, cas d'usage) et code qui applique les règles critiques (stockage disque, serveur) : lignes ≥ 90 %, branches ≥ 90 %, mutants détectés ≥ 80 %.
 - Reste du code : lignes ≥ 80 %, branches ≥ 80 %.
 - Exigences : 100 % des critères et des règles testables ont un test.
 - Code exclu de la mesure : aucun ; la mesure porte sur `src/` et `tools/*.ts` (`vitest.config.ts`).
