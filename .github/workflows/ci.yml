@@ -3,7 +3,6 @@ name: ci
 # Sur une pull request, GitHub teste la version fusionnée avec main.
 on:
   push:
-    branches: [main]
   pull_request:
   schedule:
     - cron: "0 2 * * *" # nuit : mutation complète
