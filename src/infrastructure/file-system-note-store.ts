@@ -16,7 +16,8 @@ export type FsOps = Pick<typeof fsPromises, "lstat" | "readdir" | "open" | "link
 const HEAD_BYTES = 4096;
 const MAX_OPEN_FILES = 32;
 
-const byName = (a: { name: string }, b: { name: string }): number => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+// Noms uniques dans un dossier : jamais égaux.
+const byName = (a: { name: string }, b: { name: string }): number => (a.name < b.name ? -1 : 1);
 const codeOf = (error: unknown): string | undefined => (error as NodeJS.ErrnoException).code;
 
 function limiter(max: number): <T>(task: () => Promise<T>) => Promise<T> {
@@ -67,7 +68,6 @@ export class FileSystemNoteStore implements NoteStore {
     entries: Dirent[],
     limit: ReturnType<typeof limiter>,
   ): Promise<RawFolder> {
-    const folder: RawFolder = { path, name, folders: [], notes: [] };
     const visible = [...entries].filter((entry) => !entry.name.startsWith(".")).sort(byName);
     const notes: Array<Promise<RawNote>> = [];
     const subfolders: Array<Promise<RawFolder>> = [];
@@ -79,9 +79,7 @@ export class FileSystemNoteStore implements NoteStore {
         notes.push(limit(() => this.readNote(join(dir, entry.name), entry.name)));
       }
     }
-    folder.folders = await Promise.all(subfolders);
-    folder.notes = await Promise.all(notes);
-    return folder;
+    return { path, name, folders: await Promise.all(subfolders), notes: await Promise.all(notes) };
   }
 
   private async readSubfolder(dir: string, path: FolderPath, name: string, limit: ReturnType<typeof limiter>): Promise<RawFolder> {

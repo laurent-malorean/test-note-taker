@@ -50,6 +50,8 @@ export interface Call {
   body?: string | Uint8Array;
 }
 
+const ignoreSocketError = (): void => undefined;
+
 /** Envoie une vraie requête ; `Host` et `Origin` sont ceux que l'appelant fixe. */
 export function call(app: RunningApp, { method = "GET", path, headers = {}, body }: Call): Promise<Reply> {
   return new Promise((resolve, reject) => {
@@ -71,6 +73,7 @@ export function call(app: RunningApp, { method = "GET", path, headers = {}, body
     req.on("error", (error: NodeJS.ErrnoException) => {
       if (error.code !== "EPIPE" && error.code !== "ECONNRESET") reject(error);
     });
+    req.on("socket", (socket) => socket.listeners("error").includes(ignoreSocketError) || socket.on("error", ignoreSocketError)); // même cas : le serveur ferme avant la fin de l'envoi
     if (body !== undefined) req.write(body);
     req.end();
   });

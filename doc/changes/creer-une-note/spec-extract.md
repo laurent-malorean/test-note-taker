@@ -202,7 +202,7 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Alors la création est refusée avec le message « La note est trop longue »
 - Et aucun fichier n'est créé ni modifié dans le carnet
 - Et le texte saisi reste à l'écran
-- Test : ✅ tests/application/create-note.test.ts, tests/domain/note-policy.test.ts, tests/server/http-server.test.ts, tests/web/messages.test.ts, tests/web/page.test.ts
+- Test : ✅ tests/application/create-note.test.ts, tests/domain/note-policy.test.ts, tests/server/http-server.hardening.test.ts, tests/server/http-server.test.ts, tests/web/messages.test.ts, tests/web/page.test.ts
 
 ##### notes.creer-note.double-envoi
 - Étant donné une note prête à être enregistrée
@@ -251,7 +251,7 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Étant donné une demande de création envoyée au serveur local dont le dossier ou le texte manque, ou n'est pas du texte (nombre, liste, objet, valeur nulle)
 - Quand le serveur la reçoit
 - Alors il refuse la demande, et aucun fichier ni dossier n'est créé ou modifié dans le carnet
-- Test : ✅ tests/server/http-server.test.ts
+- Test : ✅ tests/server/http-server.hardening.test.ts, tests/server/http-server.test.ts
 
 ##### notes.creer-note.dossier-devenu-fichier
 - Étant donné le dossier « Travail », remplacé par un fichier du même nom par un autre logiciel après l'ouverture de l'application

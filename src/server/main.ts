@@ -34,8 +34,8 @@ function isFolder(path: string): boolean {
 
 /** Vérifie le carnet (un dossier existant, jamais créé) et le port, puis assemble et démarre. */
 export async function startApplication(args: readonly string[], env: Readonly<Record<string, string | undefined>>, log: (message: string) => void): Promise<Result<Application, string>> {
-  const chosen = args[0] ?? "";
-  if (chosen === "" || !isFolder(resolve(chosen))) return fail(NOTEBOOK_NOT_FOUND);
+  const chosen = args[0];
+  if (!chosen || !isFolder(resolve(chosen))) return fail(NOTEBOOK_NOT_FOUND);
   const port = parsePort(env.NOTES_PORT);
   if (port === undefined) return fail(INVALID_PORT);
   const store = new FileSystemNoteStore(resolve(chosen), fs, log);
@@ -55,12 +55,26 @@ export async function startApplication(args: readonly string[], env: Readonly<Re
   }
 }
 
-if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const started = await startApplication(process.argv.slice(2), process.env, (message) => console.error(message));
-  if (started.ok) {
-    console.log(`Carnet : ${resolve(process.argv[2] ?? "")}\nOuvrez ${started.value.url}`);
-  } else {
-    console.error(started.error);
-    process.exitCode = 1;
+/** Vrai quand le fichier est lancé directement (`node main.ts`), faux quand un test l'importe. */
+export function isEntryPoint(entry: string | undefined, moduleUrl: string): boolean {
+  return entry !== undefined && moduleUrl === pathToFileURL(entry).href;
+}
+
+/** Lancement en ligne de commande : code de sortie 1 pour un refus, rien quand le serveur tourne (il se referme par `close`). */
+export async function runCommandLine(
+  args: readonly string[],
+  env: Readonly<Record<string, string | undefined>>,
+  io: { out: (message: string) => void; err: (message: string) => void },
+): Promise<{ exitCode?: number; close?: () => Promise<void> }> {
+  const started = await startApplication(args, env, io.err);
+  if (!started.ok) {
+    io.err(started.error);
+    return { exitCode: 1 };
   }
+  io.out(`Carnet : ${resolve(args[0] as string)}\nOuvrez ${started.value.url}`);
+  return { close: started.value.close };
+}
+
+if (isEntryPoint(process.argv[1], import.meta.url)) {
+  process.exitCode = (await runCommandLine(process.argv.slice(2), process.env, { out: console.log, err: console.error })).exitCode;
 }

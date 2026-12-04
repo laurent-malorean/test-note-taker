@@ -1,8 +1,9 @@
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
-import { DEFAULT_PORT, NOTEBOOK_NOT_FOUND, startApplication } from "../../src/server/main.ts";
+import { pathToFileURL } from "node:url";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { DEFAULT_PORT, NOTEBOOK_NOT_FOUND, isEntryPoint, runCommandLine, startApplication } from "../../src/server/main.ts";
 import { cleanSandboxes, file, makeSandbox, names } from "../infrastructure/disk.ts";
 import { call, post, sameOrigin } from "./app.ts";
 
@@ -97,5 +98,69 @@ describe("lancement", () => {
     } finally {
       started.stop();
     }
+  });
+
+  it("annonce l'adresse réelle du serveur démarré", async () => {
+    const { notebook } = makeSandbox();
+    const result = await launch([notebook]);
+    if (!result.ok) throw new Error(result.error);
+    expect(result.value.url).toBe(`http://127.0.0.1:${result.value.port}/`);
+  });
+
+  it("sans NOTES_PORT, vise le port 4319 ; avec 65535, accepte la borne haute", async () => {
+    const { notebook } = makeSandbox();
+    // Le port peut être pris par une autre instance : le message « déjà utilisé » prouve aussi que le port a été compris.
+    for (const [env, port] of [[{}, 4319], [{ NOTES_PORT: "65535" }, 65535]] as const) {
+      const result = await launch([notebook], env);
+      expect(result.ok ? result.value.port : result.error).toBe(result.ok ? port : `Port ${port} déjà utilisé : fermez l'autre instance ou changez NOTES_PORT`);
+    }
+  });
+
+  it("relance telle quelle une erreur de démarrage qui n'est pas un port pris", async (ctx) => {
+    const { notebook } = makeSandbox();
+    if (process.platform === "win32" || (typeof process.getuid === "function" && process.getuid() === 0)) ctx.skip();
+    // Port 1 : réservé, refusé aux utilisateurs ordinaires (EACCES) ; si la machine l'autorise, le test n'a pas d'objet.
+    const attempt = await launch([notebook], { NOTES_PORT: "1" }).then(
+      (result) => (result.ok ? "démarré" : `refus : ${result.error}`),
+      (error: NodeJS.ErrnoException) => error.code,
+    );
+    if (attempt === "démarré") ctx.skip();
+    expect(attempt).toBe("EACCES");
+  });
+});
+
+describe("ligne de commande", () => {
+  it("reconnaît un lancement direct et seulement lui", () => {
+    const file = join(process.cwd(), "src/server/main.ts");
+    const url = pathToFileURL(file).href;
+    expect(isEntryPoint(file, url)).toBe(true);
+    expect(isEntryPoint(join(process.cwd(), "autre.ts"), url)).toBe(false);
+    expect(isEntryPoint(undefined, url)).toBe(false);
+  });
+
+  it("annonce le carnet et l'adresse, et ne fixe aucun code de sortie, quand le démarrage réussit", async () => {
+    const { notebook } = makeSandbox();
+    const out = vi.fn();
+    const err = vi.fn();
+    const { exitCode, close } = await runCommandLine([notebook], { NOTES_PORT: "0" }, { out, err });
+    if (close) opened.push({ close });
+    expect(exitCode).toBeUndefined();
+    expect(close).toBeTypeOf("function");
+    expect(err).not.toHaveBeenCalled();
+    const message = String(out.mock.calls[0]?.[0]);
+    expect(message).toMatch(new RegExp(`^Carnet : ${notebook.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\nOuvrez http://127\\.0\\.0\\.1:\\d+/$`));
+    const port = Number(/:(\d+)\/$/.exec(message)?.[1]);
+    const shown = await call({ port, address: "127.0.0.1", close: async () => undefined }, { path: "/api/notebook" });
+    expect(shown.status).toBe(200);
+    // Arrêt du serveur lancé : on le referme par une seconde application sur le même port, qui doit être refusée tant qu'il tourne.
+    expect((await launch([notebook], { NOTES_PORT: String(port) })).ok).toBe(false);
+  });
+
+  it("écrit le refus sur la sortie d'erreur et rend le code 1", async () => {
+    const out = vi.fn();
+    const err = vi.fn();
+    expect(await runCommandLine([], {}, { out, err })).toEqual({ exitCode: 1 });
+    expect(err).toHaveBeenCalledWith(NOTEBOOK_NOT_FOUND);
+    expect(out).not.toHaveBeenCalled();
   });
 });

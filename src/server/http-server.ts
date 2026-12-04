@@ -87,13 +87,13 @@ async function createNoteRoute(req: IncomingMessage, res: ServerResponse, deps: 
 
 async function route(req: IncomingMessage, res: ServerResponse, deps: HttpDeps, allowedHosts: ReadonlySet<string>): Promise<void> {
   // Une seule garde pour toutes les routes : hôte pour toute requête, origine en plus pour toute requête qui modifie.
-  const host = req.headers.host ?? "";
+  const host = req.headers.host as string; // absent : `has(undefined)` est faux, refusé comme tout autre hôte
   if (!allowedHosts.has(host)) return sendError(res, "forbidden");
-  const method = req.method ?? "";
+  const method = req.method as string; // toujours présent côté serveur
   const reads = method === "GET" || method === "HEAD";
   if (!reads && req.headers.origin !== `http://${host}`) return sendError(res, "forbidden");
 
-  const path = (req.url ?? "").split("?")[0] ?? "";
+  const path = (req.url as string).split("?")[0] as string; // `split` renvoie au moins un élément
   if (path === "/api/notes") {
     if (method !== "POST") return send(res, 405, "text/plain; charset=utf-8", "");
     return createNoteRoute(req, res, deps);
@@ -117,7 +117,7 @@ export async function startHttpServer(deps: HttpDeps): Promise<RunningServer> {
     route(req, res, deps, allowedHosts).catch((error: unknown) => {
       deps.log(`erreur imprévue : ${String(error)}`);
       if (res.headersSent) return res.destroy();
-      sendError(res, req.url?.startsWith("/api/notebook") ? "read-failed" : "write-failed");
+      sendError(res, (req.url as string).startsWith("/api/notebook") ? "read-failed" : "write-failed");
     });
   });
   await new Promise<void>((resolve, reject) => {
