@@ -25,10 +25,24 @@ module.exports = {
     },
     {
       name: "page-isolee",
-      comment: "La page du navigateur ne parle au serveur que par HTTP.",
+      comment: "La page du navigateur ne parle au serveur que par HTTP : elle n'importe que ses propres fichiers et le contrat.",
       severity: "error",
       from: { path: "^src/web/" },
-      to: { pathNot: "^src/web/" },
+      to: { pathNot: "^src/(web|contract)/" },
+    },
+    {
+      name: "page-contrat-types-seulement",
+      comment: "La page n'importe du contrat que des types (`import type`) : le navigateur ne charge jamais le contrat.",
+      severity: "error",
+      from: { path: "^src/web/" },
+      to: { path: "^src/contract/", dependencyTypesNot: ["type-only"] },
+    },
+    {
+      name: "contrat-sans-dependance",
+      comment: "Le contrat (types des échanges HTTP) n'importe rien, pas même le métier.",
+      severity: "error",
+      from: { path: "^src/contract/" },
+      to: { pathNot: "^src/contract/" },
     },
     {
       name: "serveur-sans-page",

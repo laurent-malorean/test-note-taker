@@ -12,7 +12,7 @@ Les onze étapes du plan technique, dans l'ordre. Critères nouveaux (absents du
 - [x] Étape 5 — Cas d'usage « créer une note »
 - [x] Étape 6 — Cas d'usage « afficher le carnet »
 - [x] Étape 7 — Stockage sur le disque
-- [ ] Étape « contrat partagé » — `src/contract/`, règles de dépendances, preuve du contrôle
+- [x] Étape « contrat partagé » — `src/contract/`, règles de dépendances, preuve du contrôle
 - [ ] Étape 8 — API HTTP locale
 - [ ] Étape 9 — Service de la page
 - [ ] Étape 10 — Page, fondations de design (`doc/design/`), section « Interface » du `CLAUDE.md`

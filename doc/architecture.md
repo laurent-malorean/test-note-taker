@@ -9,7 +9,7 @@ Une page. Les règles métier restent dans l'ontologie (`doc/ontology/ontology.m
 - `src/infrastructure/` — adaptateurs : lecture et écriture des fichiers Markdown sur le disque, horloge.
 - `src/server/` — serveur HTTP local : il traduit les requêtes en cas d'usage et sert la page. Il écoute sur la machine seule. `src/server/main.ts` est le seul endroit qui assemble les couches (adaptateurs, cas d'usage, serveur).
 - `src/web/` — page du navigateur : affichage et saisie. Elle ne parle au serveur que par HTTP.
-- `src/contract/` (proposé par `creer-une-note`, à valider) — types seuls des échanges HTTP entre la page et le serveur. N'importe rien ; la page ne l'importe qu'en `import type`.
+- `src/contract/` (validé le 2026-12-04, `creer-une-note`) — types seuls des échanges HTTP entre la page et le serveur. N'importe rien ; la page ne l'importe qu'en `import type`.
 
 ## Sens des dépendances autorisé
 
@@ -17,14 +17,15 @@ Une page. Les règles métier restent dans l'ontologie (`doc/ontology/ontology.m
 - Le métier n'importe rien en dehors de lui-même, pas même un module de Node.
 - Les cas d'usage n'importent que le métier.
 - Les adaptateurs n'importent ni le serveur ni la page.
-- La page n'importe rien en dehors d'elle-même.
+- La page n'importe rien en dehors d'elle-même, sauf des types du contrat (`import type` seulement ; le navigateur ne charge jamais le contrat).
+- Le contrat (`src/contract/`) n'importe rien.
 - Aucun cycle.
 
-Contrôle : `npm run deps` (dependency-cruiser, règles dans `.dependency-cruiser.cjs`). Il échoue aussi si l'analyse ne lit aucun fichier TypeScript. Éprouvé le 2026-12-04 sur une violation volontaire (métier qui importe le disque et un adaptateur) : 3 erreurs, refus.
+Contrôle : `npm run deps` (dependency-cruiser, règles dans `.dependency-cruiser.cjs`). Il échoue aussi si l'analyse ne lit aucun fichier TypeScript. Éprouvé le 2026-12-04 sur une violation volontaire (métier qui importe le disque et un adaptateur) : 3 erreurs, refus. Règles du contrat (`contrat-sans-dependance`, `page-isolee`, `page-contrat-types-seulement`) éprouvées le 2026-12-04 sur 6 violations volontaires, supprimées ensuite : 8 erreurs, refus (code de sortie 8) ; métier et cas d'usage qui importent le contrat, contrat qui importe le métier, page qui importe une valeur du métier ou d'un adaptateur, page qui importe une valeur du contrat, serveur qui importe la page. Un `import type` du contrat par la page est accepté.
 
 ## Contrats
 
-- Entre la page et le serveur : l'API HTTP locale (`GET /api/notebook`, `POST /api/notes`), schéma dans `doc/changes/creer-une-note/technical-plan.md` puis, une fois livré, dans `src/contract/http-api.ts` (source unique proposée, à valider). Le serveur renvoie des codes d'erreur ; les messages affichés sont dans la page.
+- Entre la page et le serveur : l'API HTTP locale (`GET /api/notebook`, `POST /api/notes`), schéma dans `doc/changes/creer-une-note/technical-plan.md` puis, une fois livré, dans `src/contract/http-api.ts` (source unique, validée). Le serveur renvoie des codes d'erreur ; les messages affichés sont dans la page.
 - Sur le disque : chaque note est un fichier `.md`, lisible par tout éditeur. Format exact (nom de fichier, encodage, fins de ligne) : décision humaine en attente (questions de `creer-une-note`). Création toujours exclusive et complète : fichier temporaire caché (`.<aléatoire>.creating`), vidé sur le disque, puis relié sous son nom final par un lien physique, qui échoue si le nom existe.
 - Service de la page : les modules TypeScript de `src/web/` sont servis en JavaScript après effacement des types par Node (`stripTypeScriptTypes` de `node:module`), au démarrage, sans étape de construction ni dépendance. Liste fermée de fichiers, en-têtes de sécurité (CSP `default-src 'self'`, `nosniff`).
 
