@@ -179,3 +179,7 @@ Thème clair seul pour ce changement ; un thème sombre est une décision à par
 - Après « Ce dossier n'existe plus » : l'arborescence n'est pas relue automatiquement, le message invite à choisir un autre dossier (modification externe non couverte par la spécification).
 - Texte du refus pour une note trop longue ; avertissement avant fermeture de la page avec du texte non enregistré.
 - Emplacement des fondations (`doc/design/`) à reporter dans le `CLAUDE.md` du projet.
+
+## Notes de l'architecte (passe de cohérence)
+- Ordre de l'arborescence : la page trie, avec une seule fonction (l'ordre décrit plus haut est inchangé). Raison : insérer la note créée « à sa place » exige ce tri ; le serveur ne garantit plus d'ordre. Remplace « Ordre fourni par le serveur ; la page ne trie pas » et, dans « Règles appliquées », la mention « ni ordre de tri ». Détail dans `technical-plan.md`, section « Contrôle de cohérence avec le plan d'interface ».
+- Dossier illisible : le contrat le signale désormais (`unreadable`), mais ce plan n'a pas de ligne « dossier illisible ». À compléter par le designer, avec la décision humaine sur la présentation d'une note illisible.

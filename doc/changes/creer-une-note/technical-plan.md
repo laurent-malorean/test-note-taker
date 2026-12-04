@@ -98,7 +98,7 @@ Source unique : `src/contract/http-api.ts` (types seuls), importé avec `import 
   ```
   - `FolderView` : `{ "path": "Travail/Projets", "name": "Projets", "folders": FolderView[], "notes": NoteView[] }` ; `path` est le chemin relatif au carnet, séparé par `/`, tel que lu sur le disque.
   - `NoteView` : `{ "kind": "note", "fileName": "Courses.md", "title": "Courses" }` ou `{ "kind": "unreadable", "fileName": "ancien.md" }` (forme gardée selon la réponse sur la note illisible).
-  - Ordre : dossiers puis notes, chacun trié par `Intl.Collator("fr", { sensitivity: "base", numeric: true })` (dossiers par nom, notes par titre). Choix par défaut, à confirmer par le plan d'interface.
+  - Ordre : aucun ordre garanti par le serveur ; le tri est fait par la page (voir « Contrôle de cohérence avec le plan d'interface »).
 - 500 `{ "error": "read-failed" }` : le carnet lui-même est illisible ou a disparu.
 
 ### `POST /api/notes`
@@ -211,4 +211,27 @@ Aucun n'est tranché ici. La proposition de la demande de changement est codée 
 - Node 22.13.1 sur la machine de développement (déjà signalé par le choix de la stack).
 
 ## Contrôle de cohérence avec le plan d'interface
-<Rempli par l'architecte lors de sa passe légère : compatible, ou points à reprendre.>
+Plan d'interface relu : compatible pour l'essentiel (contrat, codes d'erreur, états d'enregistrement, délai de 30 s, double envoi, réponse tardive, dossier choisi au moment de l'envoi, note illisible affichée par son nom de fichier). Points à reprendre, chacun avec sa résolution ; ils complètent ou remplacent les passages cités plus haut dans ce plan.
+
+### Incohérences
+- **Ordre d'une note insérée après enregistrement.** Le plan d'interface veut que la page ne trie pas (ordre fourni par le serveur) et que la note créée soit insérée « à sa place » dans son dossier : la page devrait donc trier pour placer la note, ou relire tout le carnet (jusqu'à 1 s et environ 1 Mo pour 10 000 notes) à chaque création. Résolution : le tri est une règle de présentation (ni l'ontologie ni la spécification n'en parlent) ; il passe entièrement dans la page, dans une seule fonction de `src/web/` (tri de l'arborescence reçue et placement d'une note insérée). Le serveur renvoie l'arborescence sans ordre garanti. Remplace la ligne « Ordre » du contrat `GET /api/notebook`. Ordre retenu, celui du plan d'interface : `Intl.Collator("fr", { sensitivity: "base", numeric: true })`, dossiers par nom puis notes par titre, notes illisibles par nom de fichier ; à égalité (« Courses » et « courses »), départage par nom de fichier, comparaison stricte, pour un ordre stable. Note ajoutée dans le plan d'interface. Coût mesuré à faire au test de performance : tri de 10 000 notes dans la page, compris dans le budget d'affichage proposé.
+- **Dossier illisible.** Ce plan prévoit un dossier illisible « affiché vide et signalé de la même façon » qu'une note illisible, mais le contrat `FolderView` n'a aucun champ pour le signaler et le plan d'interface n'a pas de ligne « dossier illisible ». Résolution technique : champ `"unreadable": true` facultatif dans `FolderView` (absent quand le dossier est lu). Présentation à compléter par le designer (proposition : même traitement que la note illisible, mention « illisible » écrite, pas de choix possible comme dossier de la note). Rattaché à la décision humaine sur la présentation d'une note illisible.
+
+### Points à compléter dans ce plan (sans effet sur le plan d'interface)
+- **État de la page** (`notebook-state.ts`), en plus des états décrits dans « Page — états explicites » :
+  - dossier choisi (racine `""` à l'ouverture), dossiers dépliés, notes marquées « nouvelle » pendant la session ;
+  - après `saved`, la zone reste en lecture seule ; l'action « Nouvelle note » ramène à `idle` avec un brouillon vide et garde le dossier choisi ;
+  - `load-failed` → `loading` par « Réessayer de lire le carnet » ; chaque lecture du carnet porte un numéro, une réponse de lecture remplacée est ignorée (comme pour l'enregistrement) ;
+  - enregistrement permis seulement dans `ready` ; une relecture du carnet garde le dossier choisi, les dossiers dépliés et le brouillon ; si le dossier choisi n'existe plus dans l'arborescence relue, le choix revient à la racine.
+- **Coût d'affichage.** Dossiers repliés par défaut : la vue ne construit les lignes d'un dossier qu'à son premier dépliement, jamais les 10 000 notes d'un coup. Le budget d'affichage (moins de 1 s) se mesure jusqu'à la première arborescence affichée, racine dépliée.
+- **Politique de sécurité du contenu.** `style-src 'self'` interdit les attributs `style` écrits dans le HTML ou par `setAttribute("style", …)`. Le retrait par niveau (16 px, plafonné à 8 niveaux) passe par des classes ou par le niveau de la ligne dans `styles.css`, jamais par un style en ligne. Les pictogrammes SVG sont construits avec `createElementNS`, sans `innerHTML`. Polices du système seulement : compatible.
+- **Titres longs.** Le titre renvoyé peut dépasser les 300 caractères prévus par le plan d'interface (première ligne lue jusqu'à 4 Kio). Le serveur ne le coupe pas ; la coupure sur 2 lignes est faite par l'affichage, le titre entier reste dans le nom accessible et l'info-bulle, comme prévu.
+- **Chemin affiché** (« Travail › Projets ») : la page découpe `path` du contrat sur `/` ; la racine `""` s'affiche « Carnet » (texte du catalogue). Aucun champ de plus dans le contrat.
+
+### Décisions humaines qui touchent les deux plans (non tranchées ici)
+- Présentation d'une note illisible, et donc d'un dossier illisible.
+- Raccourci Ctrl/Cmd + Entrée : sans effet sur ce plan (même commande, même protection contre le double envoi).
+- Comportement après enregistrement (lecture seule, « Nouvelle note ») : déjà couvert par l'état `saved` ci-dessus.
+- Taille maximale d'une note et texte du refus `too-large` : la taille reste dans `note-policy.ts`, le texte dans `messages.ts`.
+- Avertissement avant fermeture de la page avec du texte non enregistré : page seule, sans effet sur le serveur.
+- Note vide créée ou refusée : si refusée, le code `empty-note` existe déjà au contrat ; le texte affiché reste à écrire.
