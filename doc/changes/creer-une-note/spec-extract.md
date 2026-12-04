@@ -37,7 +37,7 @@ Le système doit afficher les dossiers et les notes du carnet choisi au lancemen
 - Étant donné une note dont le fichier s'appelle `a.md` et dont la première ligne est « Courses »
 - Quand l'utilisateur ouvre l'application
 - Alors la note est affichée sous le titre « Courses »
-- Test : ❌ aucun
+- Test : ✅ tests/domain/title.test.ts
 
 ##### notes.afficher-carnet.carnet-vide
 - Étant donné un carnet sans dossier ni note
@@ -55,26 +55,26 @@ Le système doit afficher les dossiers et les notes du carnet choisi au lancemen
 - Étant donné une note dont la première ligne est « Été 🌞 à Kraków »
 - Quand l'utilisateur ouvre l'application
 - Alors la note est affichée sous le titre « Été 🌞 à Kraków », sans caractère abîmé
-- Test : ❌ aucun
+- Test : ✅ tests/domain/title.test.ts
 
 ##### notes.afficher-carnet.fins-de-ligne-windows
 - Étant donné une note écrite par un autre éditeur avec des fins de ligne Windows, dont la première ligne est « Courses »
 - Quand l'utilisateur ouvre l'application
 - Alors la note est affichée sous le titre « Courses », sans caractère invisible à la fin
-- Test : ❌ aucun
+- Test : ✅ tests/domain/title.test.ts
 
 ##### notes.afficher-carnet.titre-marques-markdown
 - Étant donné trois notes dont les premières lignes sont « # Courses », « - Liste » et « > Citation »
 - Quand l'utilisateur ouvre l'application
 - Alors elles sont affichées sous les titres « Courses », « Liste » et « Citation »
 - Et le texte de chaque fichier est inchangé
-- Test : ❌ aucun
+- Test : ✅ tests/domain/title.test.ts
 
 ##### notes.afficher-carnet.note-vide
 - Étant donné une note dont le fichier est vide, et une autre dont la première ligne est vide et la deuxième « Courses »
 - Quand l'utilisateur ouvre l'application
 - Alors les deux notes sont affichées sous le titre « Sans titre »
-- Test : ❌ aucun
+- Test : ✅ tests/domain/title.test.ts
 
 ##### notes.afficher-carnet.note-illisible
 - Étant donné une note qui n'est pas encodée en UTF-8, ou que le système n'a pas le droit de lire
@@ -161,20 +161,20 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Quand l'utilisateur crée une note avec ce texte
 - Alors le fichier contient exactement ce texte, encodé en UTF-8, sans caractère ajouté ni retiré
 - Et le fichier ne commence pas par une marque d'ordre des octets
-- Test : ❌ aucun
+- Test : ✅ tests/domain/note-policy.test.ts
 
 ##### notes.creer-note.fins-de-ligne
 - Étant donné un texte dont certaines lignes finissent par une fin de ligne Windows (retour chariot puis saut de ligne) et d'autres par un saut de ligne seul
 - Quand l'utilisateur crée une note avec ce texte
 - Alors chaque fin de ligne est écrite dans le fichier telle qu'elle a été saisie, sans conversion
-- Test : ❌ aucun
+- Test : ✅ tests/domain/note-policy.test.ts
 
 ##### notes.creer-note.texte-vide
 - Étant donné une zone de texte entièrement vide
 - Quand l'utilisateur enregistre la note
 - Alors la création est refusée avec le message « La note est vide »
 - Et aucun fichier n'est créé ni modifié dans le carnet
-- Test : ❌ aucun
+- Test : ✅ tests/domain/note-policy.test.ts
 
 ##### notes.creer-note.texte-que-des-espaces
 - Étant donné une zone de texte qui ne contient que des espaces, des tabulations et des sauts de ligne
@@ -182,19 +182,19 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Alors la création est refusée avec le message « La note est vide »
 - Et aucun fichier n'est créé ni modifié dans le carnet
 - Et le texte saisi reste à l'écran
-- Test : ❌ aucun
+- Test : ✅ tests/domain/note-policy.test.ts
 
 ##### notes.creer-note.texte-tres-long
 - Étant donné un texte de 5 Mo
 - Quand l'utilisateur crée une note avec ce texte
 - Alors le fichier contient exactement ce texte
-- Test : ❌ aucun
+- Test : ✅ tests/domain/note-policy.test.ts
 
 ##### notes.creer-note.taille-maximale
 - Étant donné un texte de 10 Mio exactement (10 485 760 octets en UTF-8)
 - Quand l'utilisateur crée une note avec ce texte
 - Alors la note est créée, et le fichier contient exactement ce texte
-- Test : ❌ aucun
+- Test : ✅ tests/domain/note-policy.test.ts
 
 ##### notes.creer-note.texte-trop-long
 - Étant donné un texte de 10 485 761 octets en UTF-8 (un octet de plus que 10 Mio)
@@ -202,7 +202,7 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Alors la création est refusée avec le message « La note est trop longue »
 - Et aucun fichier n'est créé ni modifié dans le carnet
 - Et le texte saisi reste à l'écran
-- Test : ❌ aucun
+- Test : ✅ tests/domain/note-policy.test.ts
 
 ##### notes.creer-note.double-envoi
 - Étant donné une note prête à être enregistrée
@@ -271,76 +271,76 @@ Quand l'utilisateur crée une note, le système doit déduire le nom de fichier 
 - Étant donné une note dont le titre est « Réunion du lundi »
 - Quand l'utilisateur la crée
 - Alors son nom de fichier est `Réunion du lundi.md`
-- Test : ❌ aucun
+- Test : ✅ tests/domain/file-name.test.ts
 
 ##### notes.nommer-fichier.caracteres-interdits
 - Étant donné une note dont le titre est « Budget 2027/2028 : version 2 »
 - Quand l'utilisateur la crée
 - Alors son nom de fichier est `Budget 2027-2028 - version 2.md`
-- Test : ❌ aucun
+- Test : ✅ tests/domain/file-name.test.ts
 
 ##### notes.nommer-fichier.tous-caracteres-interdits
 - Étant donné une note dont le titre est « a/b\c:d*e?f"g<h>i|j »
 - Quand l'utilisateur la crée
 - Alors son nom de fichier est `a-b-c-d-e-f-g-h-i-j.md`
-- Test : ❌ aucun
+- Test : ✅ tests/domain/file-name.test.ts
 
 ##### notes.nommer-fichier.titre-vide
 - Étant donné une note dont la première ligne est vide ou ne contient que des espaces
 - Quand l'utilisateur la crée
 - Alors son nom de fichier est `Sans titre.md`
-- Test : ❌ aucun
+- Test : ✅ tests/domain/file-name.test.ts
 
 ##### notes.nommer-fichier.marques-markdown
 - Étant donné une note dont la première ligne est « # Courses »
 - Quand l'utilisateur la crée
 - Alors son nom de fichier est `Courses.md`, et la première ligne du fichier reste « # Courses »
 - Et une note dont la première ligne est « - Liste » est nommée `Liste.md`, une note dont la première ligne est « > Citation » est nommée `Citation.md`
-- Test : ❌ aucun
+- Test : ✅ tests/domain/file-name.test.ts
 
 ##### notes.nommer-fichier.espaces-en-trop
 - Étant donné une note dont la première ligne est « ␠␠Courses␠␠du␠␠lundi␠␠ » (␠ : une espace)
 - Quand l'utilisateur la crée
 - Alors son nom de fichier est `Courses du lundi.md` : ni espace au début ou à la fin, ni espaces répétées
-- Test : ❌ aucun
+- Test : ✅ tests/domain/file-name.test.ts
 
 ##### notes.nommer-fichier.titre-long
 - Étant donné une note dont le titre fait 300 lettres sans accent ni espace
 - Quand l'utilisateur la crée
 - Alors son nom de fichier est fait des 100 premiers caractères du titre, suivis de `.md`
 - Et le texte du fichier garde le titre entier
-- Test : ❌ aucun
+- Test : ✅ tests/domain/file-name.test.ts
 
 ##### notes.nommer-fichier.titre-long-emoji
 - Étant donné une note dont le titre fait 150 emojis
 - Quand l'utilisateur la crée
 - Alors la note est créée, sous un nom de fichier d'au plus 100 caractères avant `.md`, accepté par le disque
 - Et aucun emoji n'est coupé en deux dans le nom de fichier
-- Test : ❌ aucun
+- Test : ✅ tests/domain/file-name.test.ts
 
 ##### notes.nommer-fichier.titre-unicode
 - Étant donné une note dont le titre est « Café ☕ », saisi en forme Unicode décomposée
 - Quand l'utilisateur la crée
 - Alors son nom de fichier est `Café ☕.md`, écrit sur le disque en forme Unicode composée (NFC)
-- Test : ❌ aucun
+- Test : ✅ tests/domain/file-name.test.ts
 
 ##### notes.nommer-fichier.que-des-caracteres-interdits
 - Étant donné une note dont le titre est « /// »
 - Quand l'utilisateur la crée
 - Alors la note est créée dans le dossier choisi, sous le nom de fichier `Sans titre.md`
-- Test : ❌ aucun
+- Test : ✅ tests/domain/file-name.test.ts
 
 ##### notes.nommer-fichier.titre-en-points
 - Étant donné une note dont le titre est « .. » ou « . »
 - Quand l'utilisateur la crée dans « Travail »
 - Alors le fichier est créé dans « Travail », sous le nom `Sans titre.md`
-- Test : ❌ aucun
+- Test : ✅ tests/domain/file-name.test.ts
 
 ##### notes.nommer-fichier.titre-point-initial
 - Étant donné une note dont le titre est « .config »
 - Quand l'utilisateur la crée dans « Travail »
 - Alors le fichier est créé dans « Travail », sous le nom `config.md` (fichier non caché)
-- Test : ❌ aucun
+- Test : ✅ tests/domain/file-name.test.ts
 
 ### notes.eviter-doublon
 Règle appliquée : ontologie › dossier.noms-uniques
@@ -353,13 +353,13 @@ Si le nom de fichier déduit du titre est déjà pris dans le dossier, alors le 
 - Étant donné une note `Courses.md` dans « Travail »
 - Quand l'utilisateur crée dans « Travail » une autre note de titre « Courses »
 - Alors la nouvelle note est enregistrée sous `Courses 2.md`, et `Courses.md` est inchangé
-- Test : ❌ aucun
+- Test : ✅ tests/domain/choose-file-name.test.ts
 
 ##### notes.eviter-doublon.casse
 - Étant donné une note `courses.md` dans « Travail »
 - Quand l'utilisateur crée dans « Travail » une note de titre « Courses »
 - Alors la nouvelle note est enregistrée sous `Courses 2.md`, et `courses.md` est inchangé
-- Test : ❌ aucun
+- Test : ✅ tests/domain/choose-file-name.test.ts
 
 ##### notes.eviter-doublon.simultane
 - Étant donné le dossier « Travail » sans note
@@ -371,13 +371,13 @@ Si le nom de fichier déduit du titre est déjà pris dans le dossier, alors le 
 - Étant donné une note `Café.md` dans « Travail », dont le nom est en forme Unicode décomposée
 - Quand l'utilisateur crée dans « Travail » une note de titre « Café » saisi en forme composée
 - Alors la nouvelle note est enregistrée sous `Café 2.md`, et `Café.md` est inchangé
-- Test : ❌ aucun
+- Test : ✅ tests/domain/choose-file-name.test.ts
 
 ##### notes.eviter-doublon.suffixe-deja-pris
 - Étant donné les notes `Courses.md` et `Courses 2.md` dans « Travail »
 - Quand l'utilisateur crée dans « Travail » une note de titre « Courses »
 - Alors la nouvelle note est enregistrée sous `Courses 3.md`, et les deux autres sont inchangées
-- Test : ❌ aucun
+- Test : ✅ tests/domain/choose-file-name.test.ts
 
 ##### notes.eviter-doublon.texte-inchange
 - Étant donné une note `Courses.md` dans « Travail »
@@ -390,20 +390,20 @@ Si le nom de fichier déduit du titre est déjà pris dans le dossier, alors le 
 - Étant donné une note `Courses.md` dans « Travail » et le dossier « Perso » sans note
 - Quand l'utilisateur crée dans « Perso » une note de titre « Courses »
 - Alors la nouvelle note est enregistrée sous `Courses.md` dans « Perso »
-- Test : ❌ aucun
+- Test : ✅ tests/domain/choose-file-name.test.ts
 
 ##### notes.eviter-doublon.dossier-de-meme-nom
 - Étant donné un dossier nommé `Courses.md` dans « Travail »
 - Quand l'utilisateur crée dans « Travail » une note de titre « Courses »
 - Alors la note est enregistrée sous un autre nom de fichier, et rien n'est écrit dans le dossier `Courses.md`
-- Test : ❌ aucun
+- Test : ✅ tests/domain/choose-file-name.test.ts
 
 ##### notes.eviter-doublon.equivalents-existants
 - Étant donné deux fichiers `Café.md` dans « Travail », l'un en forme Unicode composée, l'autre décomposée (créés par un autre logiciel)
 - Quand l'utilisateur crée dans « Travail » une note de titre « Café »
 - Alors la nouvelle note est enregistrée sous un nom de fichier équivalent à aucun des deux
 - Et les deux fichiers existants sont inchangés
-- Test : ❌ aucun
+- Test : ✅ tests/domain/choose-file-name.test.ts
 
 ##### notes.eviter-doublon.simultane-casse
 - Étant donné le dossier « Travail » sans note
@@ -504,7 +504,7 @@ Si une création de note vise un emplacement en dehors du carnet, alors le syst�
 - Étant donné une demande de création dans le dossier `../ailleurs`
 - Quand le serveur la reçoit
 - Alors il refuse, et rien n'est écrit en dehors du carnet
-- Test : ❌ aucun
+- Test : ✅ tests/domain/folder-path.test.ts
 
 ##### notes.refuser-hors-carnet.lien-symbolique
 - Étant donné un dossier du carnet qui est un lien symbolique vers un dossier hors du carnet
@@ -522,13 +522,13 @@ Si une création de note vise un emplacement en dehors du carnet, alors le syst�
 - Étant donné une demande de création dans le dossier `/tmp`, ou dans un dossier d'une autre lettre de disque
 - Quand le serveur la reçoit
 - Alors il refuse, et rien n'est écrit en dehors du carnet ni dans le carnet
-- Test : ❌ aucun
+- Test : ✅ tests/domain/folder-path.test.ts
 
 ##### notes.refuser-hors-carnet.chemin-remontant-masque
 - Étant donné une demande de création dans `Travail/../../ailleurs`, ou avec `..` encodé dans l'adresse
 - Quand le serveur la reçoit
 - Alors il refuse, et rien n'est écrit en dehors du carnet
-- Test : ❌ aucun
+- Test : ✅ tests/domain/folder-path.test.ts
 
 ##### notes.refuser-hors-carnet.lien-symbolique-interieur
 - Étant donné à la racine du carnet, le lien symbolique « Raccourci » vers le dossier « Travail » du carnet
