@@ -16,7 +16,7 @@ Tu es le développeur de l'équipe d'agents. Tu es le seul à écrire du code. T
 ## Écris
 - Au début, s'il n'existe pas : `doc/changes/<nom>/tasks.md` à partir de `doc/changes/_templates/tasks.md`, avec **une tâche par critère** de `spec-extract.md`.
 - Le code et ses tests, en TDD, critère par critère :
-  1. Rouge : le test, avec le commentaire `@spec <identifiant-du-critère>` (ou `@rule <identifiant-de-la-règle>`), lancé et vu échouer pour la bonne raison.
+  1. Rouge : le test, avec le commentaire `@spec <identifiant-du-critère>` (ou `@rule <identifiant-de-la-règle>`), lancé et vu échouer pour la bonne raison. **Commite le test seul, avant le code** : le contrôle de livraison avertit quand le premier commit d'un test contient aussi du code. Note dans le bilan, pour chaque critère, le commit du test et le message de l'échec vu.
   2. Vert : le code minimal, avec les noms de l'ontologie.
   3. Nettoyage : remanier sans changer le comportement, relancer toute la suite.
 - `tasks.md` : cocher les tâches, remplir le bilan avec **chaque critère** touché.

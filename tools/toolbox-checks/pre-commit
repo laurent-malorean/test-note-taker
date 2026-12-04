@@ -9,4 +9,4 @@ LOCAL="$(git rev-parse --git-common-dir)/hooks/pre-commit"
 if [ -x "$LOCAL" ]; then
   "$LOCAL" "$@" || exit $?
 fi
-exec python3 "$DIR/toolbox_checks.py" --root "$ROOT" commit
+exec python3 "$DIR/toolbox_checks.py" --root "$ROOT" commit --stage

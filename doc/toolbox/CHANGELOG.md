@@ -6,6 +6,41 @@ Chaque version liste ce qui change et les **actions à faire dans les projets** 
 - **Mineure** : règle, fiche ou contrôle ajouté, sans action obligatoire.
 - **Correctif** : précision sans effet sur les projets.
 
+## v1.2.1 — 2026-12-04
+
+### Ce qui change
+
+- `mutation_paths` : `**/` couvre aussi les fichiers placés directement dans le dossier (`src/domain/**/*.ts` couvre `src/domain/a.ts`), comme dans les outils de mutation. Sans cela, un motif correct était refusé.
+
+### Actions dans les projets
+
+Aucune.
+
+## v1.2.0 — 2026-12-04
+
+### Ce qui change
+
+- **TDD vérifiable** : `release` avertit, pour chaque critère ou règle du changement, quand le premier commit qui ajoute son test contient aussi du code (« rouge non prouvé »). Le développeur commite le test seul et note au bilan le commit et l'échec vu ; le juge lit chaque avertissement.
+- **Périmètre de mutation contrôlé** : nouvelle clé `mutation_paths` dans `toolbox-checks.json`. Si elle est renseignée, chaque règle critique cite dans « Appliquée où » des chemins de code entre accents graves, tous dans le périmètre muté, sinon `traceability` (donc le commit) échoue.
+- **Hook sans double commit** : `pre-commit` appelle `commit --stage`, qui ajoute lui-même à l'index les spécifications et extraits régénérés. Sans `--stage`, le comportement est inchangé (le commit est bloqué).
+- **Coût mesuré** : modèle `journal.md` du changement, tenu par `/change` (durée de chaque étape et de chaque agent, allers-retours). Les jetons restent à relever par l'humain.
+
+### Actions dans les projets
+
+1. Mettre à jour : `python3 tools/install/toolbox_install.py install <projet>`.
+2. Renseigner `mutation_paths` dans `toolbox-checks.json` (les mêmes motifs que la configuration de la mutation), et mettre des chemins entre accents graves dans « Appliquée où » de chaque règle critique ; sans la clé, rien ne change.
+3. Si le projet appelle `toolbox_checks.py commit` à la main dans son propre hook, ajouter `--stage` pour profiter de l'ajout automatique.
+
+## v1.1.1 — 2026-12-04
+
+### Ce qui change
+
+- La livraison (`release`) n'exige plus un nouveau passage du juge quand seuls des fichiers Markdown de la racine (README.md…) changent après le verdict. Avant, il fallait les sortir du dépôt le temps de la livraison.
+
+### Actions dans les projets
+
+Aucune.
+
 ## v1.1.0 — 2026-12-04
 
 Corrections issues du premier projet bâti avec l'équipe d'agents (gestionnaire de notes Markdown).

@@ -8,5 +8,11 @@
   "commit_commands": [
     "npm run --silent check",
     "npm run --silent secrets"
+  ],
+  "mutation_paths": [
+    "src/domain/**/*.ts",
+    "src/application/**/*.ts",
+    "src/infrastructure/**/*.ts",
+    "src/server/**/*.ts"
   ]
 }

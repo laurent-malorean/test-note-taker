@@ -80,6 +80,7 @@ class Config:
     test_paths: List[Path]
     test_globs: List[str] = field(default_factory=list)
     commit_commands: List[str] = field(default_factory=list)
+    mutation_paths: List[str] = field(default_factory=list)
     # Dossier de l'outil lui-même : jamais analysé (ses tests et sa doc contiennent des exemples).
     tool_dir: Path = field(default_factory=lambda: Path(__file__).resolve().parent)
 
@@ -122,6 +123,7 @@ def load_config(root: Path) -> Config:
         test_paths=[root / p for p in data.get("test_paths", []) if not _is_glob(p)],
         test_globs=[p for p in data.get("test_paths", []) if _is_glob(p)],
         commit_commands=list(data.get("commit_commands", [])),
+        mutation_paths=list(data.get("mutation_paths", [])),
     )
 
 
@@ -202,12 +204,12 @@ def _section(text: str, title: str) -> List[str]:
     return out
 
 
-def _table_rows(lines: List[str]) -> List[List[str]]:
+def _table_rows(lines: List[str], keep_ticks: bool = False) -> List[List[str]]:
     """Lignes de données d'un tableau Markdown (sans en-tête ni séparateur)."""
     rows = [l.strip() for l in lines if l.strip().startswith("|")]
     data = []
     for row in rows[2:]:
-        cells = [c.strip().strip("`").strip() for c in row.strip("|").split("|")]
+        cells = [c.strip() if keep_ticks else c.strip().strip("`").strip() for c in row.strip("|").split("|")]
         data.append(cells)
     return data
 
@@ -226,11 +228,15 @@ def refused_words(cfg: Config) -> List[str]:
 def ontology_rules(cfg: Config) -> Dict[str, dict]:
     rules = {}
     for path in _markdown_files(cfg.ontology_dir):
-        for cells in _table_rows(_section(path.read_text(encoding="utf-8"), "Règles")):
+        for cells in _table_rows(_section(path.read_text(encoding="utf-8"), "Règles"), keep_ticks=True):
+            if cells:
+                cells = [c.strip("`").strip() for c in cells[:3]] + cells[3:]
             if cells and ID_RE.match(cells[0]):
                 testable = not (len(cells) > 2 and cells[2].lower().startswith("non"))
                 text = cells[1] if len(cells) > 1 else ""
-                rules.setdefault(cells[0], {"file": path, "testable": testable, "count": 0, "text": text})
+                applied = cells[3] if len(cells) > 3 else ""
+                rules.setdefault(cells[0], {"file": path, "testable": testable, "count": 0, "text": text,
+                                            "applied": applied})
                 rules[cells[0]]["count"] += 1
     return rules
 
@@ -352,6 +358,47 @@ def _tests_by_id(cfg: Config) -> Dict[str, List[str]]:
     return by_id
 
 
+def _mutation_glob(path: str, pattern: str) -> bool:
+    """Motif à la manière des outils de mutation : `**/` couvre zéro ou plusieurs dossiers,
+    `*` ne franchit pas un dossier."""
+    regex, i = "", 0
+    while i < len(pattern):
+        if pattern.startswith("**/", i):
+            regex, i = regex + "(?:.*/)?", i + 3
+        elif pattern.startswith("**", i):
+            regex, i = regex + ".*", i + 2
+        elif pattern[i] == "*":
+            regex, i = regex + "[^/]*", i + 1
+        else:
+            regex, i = regex + re.escape(pattern[i]), i + 1
+    return re.fullmatch(regex, path) is not None
+
+
+def check_mutation_scope(cfg: Config) -> List[str]:
+    """Si `mutation_paths` est configuré : chaque règle critique (colonne « Appliquée où » remplie)
+    y cite, entre accents graves, des chemins de code, et chacun est dans le périmètre muté.
+    Une règle appliquée hors des fichiers mutés ne serait jamais éprouvée par la mutation."""
+    if not cfg.mutation_paths:
+        return []
+    errors = []
+    for identifier, rule in ontology_rules(cfg).items():
+        applied = rule.get("applied", "").strip()
+        if applied in ("", "—", "-", "–"):
+            continue
+        paths = [t for t in re.findall(r"`([^`\s]+)`", applied) if "/" in t or "." in t]
+        where = _rel(cfg, rule["file"])
+        if not paths:
+            errors.append(f"{where} : règle « {identifier} » : « Appliquée où » sans chemin de code entre accents graves")
+            continue
+        for path in paths:
+            covered = any(_mutation_glob(path, g) for g in cfg.mutation_paths) or (
+                path.endswith("/") and any(g.startswith(path) for g in cfg.mutation_paths)
+            )
+            if not covered:
+                errors.append(f"{where} : règle « {identifier} » appliquée dans « {path} », hors du périmètre de mutation")
+    return errors
+
+
 def check_traceability(cfg: Config, strict: bool = False) -> Tuple[List[str], List[str]]:
     """(erreurs, avertissements). En mode strict, l'absence de test est une erreur."""
     specs = parse_specs(cfg)
@@ -364,6 +411,8 @@ def check_traceability(cfg: Config, strict: bool = False) -> Tuple[List[str], Li
             errors.append(f"{_rel(cfg, rule['file'])} : règle en double « {identifier} »")
         if identifier in specs.criteria or identifier in specs.requirements:
             errors.append(f"identifiant en double « {identifier} » (règle et spécification)")
+
+    errors.extend(check_mutation_scope(cfg))
 
     if (specs.criteria or rules) and not cfg.has_test_paths:
         errors.append(
@@ -772,7 +821,7 @@ def _git(cfg: Config, *args: str) -> subprocess.CompletedProcess:
 
 def check_judged_revision(cfg: Config, review: Path) -> List[str]:
     """Le dernier passage du juge cite la révision jugée, et aucun fichier hors de la
-    documentation n'a changé depuis (commits ultérieurs, modifications non commitées,
+    documentation (`doc/` et les fichiers Markdown de la racine, comme README.md) n'a changé depuis (commits ultérieurs, modifications non commitées,
     nouveaux fichiers) : un verdict vaut pour le code jugé, pas pour un autre."""
     text = review.read_text(encoding="utf-8")
     starts = [m.start() for m in PASSAGE_HEADING.finditer(text)]
@@ -792,7 +841,48 @@ def check_judged_revision(cfg: Config, review: Path) -> List[str]:
     return [
         f"{path} : modifié depuis la révision jugée {revision[:12]} ; nouveau passage du juge requis"
         for path in sorted(set(changed))
+        if not (("/" not in path) and path.lower().endswith(".md"))
     ]
+
+
+def _is_test_path(cfg: Config, relative: str) -> bool:
+    path = cfg.root / relative
+    return any(_is_under(path, t) or path == t for t in cfg.test_paths) or any(
+        fnmatch.fnmatch(relative, g) for g in cfg.test_globs
+    )
+
+
+def check_test_first(cfg: Config, change: Path) -> List[str]:
+    """Avertissements : pour chaque critère ou règle citée du changement, le premier commit qui
+    ajoute son annotation ne touche que des tests et de la documentation. Un commit qui mêle
+    test et code ne prouve pas que le test a été vu échouer d'abord. Un historique réécrit
+    (squash) ne permet pas ce contrôle : avertissement seulement, jamais bloquant."""
+    ids, _ = touched_ids(Path(change).resolve())
+    specs = parse_specs(cfg)
+    rules = ontology_rules(cfg)
+    blocks = _requirement_blocks(cfg)
+    wanted = [(c, "spec") for i in ids if i in specs.requirements for c in specs.requirements[i]["criteria"]]
+    wanted += [(r, "rule") for r in sorted({r for i in ids for l in blocks.get(i, []) for r in RULE_CITATION.findall(l)})
+               if r in rules and rules[r]["testable"]]
+    if _git(cfg, "rev-parse", "--is-inside-work-tree").returncode != 0:
+        return []
+    warnings: List[str] = []
+    for identifier, kind in wanted:
+        log = _git(cfg, "log", "--reverse", "--format=%H", f"-S@{kind} {identifier}").stdout.split()
+        if not log:
+            continue
+        files = _git(cfg, "show", "--name-only", "--format=", log[0]).stdout.split("\n")
+        files = [l for l in files if l.strip()]
+        mixed = [
+            p for p in files
+            if not _is_test_path(cfg, p) and not _is_under(cfg.root / p, cfg.doc) and not (("/" not in p) and p.lower().endswith(".md"))
+        ]
+        if mixed:
+            warnings.append(
+                f"« {identifier} » : le test est apparu dans le même commit que du code ({mixed[0]}"
+                f"{' et autres' if len(mixed) > 1 else ''}) ; rouge non prouvé, commiter le test d'abord"
+            )
+    return warnings
 
 
 DECISION_DATE = re.compile(r"^\s*[-*]?\s*Validée le\s*:\s*\d{4}-\d{2}-\d{2}\s*$", re.MULTILINE)
@@ -856,7 +946,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     sub.add_parser("extract", help="génère l'extrait de spécification des changements en cours")
     sub.add_parser("decisions", help="index des décisions : changements cités existants et uniques")
     sub.add_parser("exceptions", help="exceptions aux contrôles : règle, motif, date de réexamen")
-    sub.add_parser("commit", help="contrôles avant commit")
+    c = sub.add_parser("commit", help="contrôles avant commit")
+    c.add_argument("--stage", action="store_true",
+                   help="ajoute à l'index les fichiers générés régénérés (hook pre-commit) au lieu de bloquer")
     r = sub.add_parser("release", help="contrôles avant archivage d'un changement")
     r.add_argument("change", help="dossier du changement (doc/changes/<nom>)")
     r.add_argument("--archive", action="store_true", help="archive le changement si tout passe")
@@ -899,10 +991,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         written = [f"régénéré : {_rel(cfg, p)}" for p in write_test_lines(cfg)]
         messages = written + sync_extracts(cfg)
         extract_errors = [m[2:] for m in messages if m.startswith("✗")]
-        extract_errors += [
-            f"{m} — ajoutez-le au commit (git add) puis recommitez"
-            for m in messages if not m.startswith("✗")
-        ]
+        for m in messages:
+            if m.startswith("✗"):
+                continue
+            target = m.split(" : ", 1)[1]
+            if args.stage and _git(cfg, "add", "--", target).returncode == 0:
+                print(f"  {m} — ajouté au commit")
+            else:
+                extract_errors.append(f"{m} — ajoutez-le au commit (git add) puis recommitez")
         ok = _report("Fichiers générés", extract_errors) and ok
         for command in cfg.commit_commands:
             print(f"[Projet] {command}")
@@ -919,7 +1015,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"  ✗ dossier introuvable : {args.change}")
             return 1
         check = check_decision_release if args.decision else check_release
-        ok = _report("Livraison", check(cfg, change))
+        extra = [] if args.decision else check_test_first(cfg, change)
+        ok = _report("Livraison", check(cfg, change), extra)
         if ok and args.archive:
             print(f"  archivé : {_rel(cfg, archive_change(cfg, change))}")
         return 0 if ok else 1

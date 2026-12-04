@@ -121,4 +121,5 @@ Tout le reste (exigences, règles, contrats, patrons) est dans les fichiers : l'
 - **Rien n'est cru sur parole** : vérifie dans les fichiers et le code ce qu'un agent affirme avoir fait.
 - **Pas d'auto-validation** : un agent ne valide jamais sa propre exception à un contrôle, ni sa propre modification d'un test d'acceptation ou d'un seuil.
 - **Décisions réservées** : ce que le manifeste du projet (`CLAUDE.md`) réserve à l'humain devient « À clarifier » et remonte ; aucun agent ne le tranche.
+- **Journal du coût** : dès le début du changement, copie `doc/changes/_templates/journal.md` dans `doc/changes/<nom>/journal.md` et ajoute une ligne à la fin de chaque étape et de chaque passage d'agent (heure lue avec `date`, jamais estimée). À l'archivage, les totaux sont remplis.
 - **Contrôles rapides avant les longs**, journal horodaté pour chaque exécution, et aucun fichier modifié pendant qu'une CI tourne sur lui.

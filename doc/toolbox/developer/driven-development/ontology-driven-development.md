@@ -68,7 +68,7 @@ Ce qui doit toujours être vrai, quel que soit l'écran ou le parcours. Chaque r
 - Une règle testable a au moins un test qui cite son identifiant.
 - Une règle non testable est marquée « Non » avec la raison ; elle relève de la relecture.
 - La spécification cite ces règles ; elle ne les reformule jamais.
-- **Appliquée où** : obligatoire pour une règle **critique** (argent, droits, intégrité des données, action irréversible), facultatif sinon (« — »). On y écrit les chemins par lesquels la règle peut être touchée (interface, API, import, traitement automatique, agent) et l'endroit unique où elle est vérifiée (cas d'usage, type, transaction). Chaque chemin listé a un test qui cite l'identifiant de la règle. Un test du métier seul ne prouve pas que chaque chemin appelle la règle. Tout nouveau chemin vers un concept met à jour cette colonne.
+- **Appliquée où** : obligatoire pour une règle **critique** (argent, droits, intégrité des données, action irréversible), facultatif sinon (« — »). On y écrit, chacun entre accents graves (`src/infrastructure/notes.ts`), les chemins de code par lesquels la règle peut être touchée (interface, API, import, traitement automatique, agent) et l'endroit unique où elle est vérifiée (cas d'usage, type, transaction). Chaque chemin listé a un test qui cite l'identifiant de la règle. Un test du métier seul ne prouve pas que chaque chemin appelle la règle. Tout nouveau chemin vers un concept met à jour cette colonne.
 
 ### 4. Les états et transitions
 
