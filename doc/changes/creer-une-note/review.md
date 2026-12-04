@@ -24,3 +24,28 @@ Attaques faites sur un serveur réel (carnet temporaire, supprimé ensuite, serv
 - [mineur] doc/changes/creer-une-note/test-plan.md — cases à cocher par l'humain (lecteur d'écran, largeurs 720 et 2560 px, titres de 300 caractères, enregistrement lent) restent non vues dans un navigateur.
 
 Bilan : 1 bloquant, 3 importants, 4 mineurs.
+
+## Passage 2
+Verdict : Accepté
+Révision : 508701d7ae57e4e3ab36011ef84e380f21abb540
+
+Vérifié par le juge : `git status --short` vide, branche à jour avec origin/main. Relancé : `npm run check` (types, sens des dépendances, directives natives 0 exception, 302 tests passent, 1 ignoré avec motif ; couverture lignes 99,84 %, branches 97,75 %, avec seuil 90/90 désormais appliqué à `src/infrastructure/**` et `src/server/**`), `npm run deps` (aucune violation), traçabilité (OK), `npm run mutation` (périmètre étendu : 98,78 % au total ; application 100 %, domaine 100 %, infrastructure 99,47 %, serveur 97,36 % ; 5 survivants, 3 sans couverture, identiques au bilan). Seuils du manifeste : aucun recul (couverture métier étendue vers le haut ; mutation 80 % inchangée). Aucune exception ni dépendance ajoutée.
+
+État des points du passage 1 :
+- Bloquant (mutation limitée au domaine) : corrigé. Configuration étendue ; les survivants cités (ligne de confinement de `createExclusive`, retour de `writeTemporary`, `ENOTDIR`, `realpath`/`lstat`, comparaison `ino`/`dev`) sont tués par des tests qui vérifient l'absence d'écriture (`open` et `link` jamais appelés, dossier vide) et pas seulement l'exécution. Survivants restants relus un par un : tri `<` contre `<=` (noms uniques dans un dossier : équivalent) ; bloc `catch` vidé de la lecture JSON (équivalent) ; valeur par défaut du `Content-Type` (équivalent, même refus 415) ; 5 mutants du garde de lancement direct de `main.ts` (hors portée de Stryker, le test qui lance un vrai processus les tue : justification crédible).
+- Important (UTF-8 après 4 Kio) : non corrigé mais devenu décision humaine documentée, avec mesures (voir ci-dessous). Test du caractère coupé par la limite ajouté.
+- Important (mutation de la page) : mesurée (76,42 %, 223 survivants, dont 186 dans `view.ts`), listée au bilan ; aucun survivant sur l'injection de texte ni sur le double envoi ; tests ajoutés (HTML hostile jamais interprété, zone de texte non réécrite, réponses tardives). Hors configuration permanente : le seuil de mutation du manifeste ne vise pas la page, donc pas de recul.
+- Important (survivants sécurité du serveur) : corrigé. Tests pour l'ancre du `Content-Type` (`multipart/application/json` refusé), `HEAD` (405, pas 403), UTF-8 invalide du corps (400, rien créé), limite exacte du corps, refus dès l'annonce, erreur imprévue journalisée, arrêt avec requête en cours.
+- Mineur (fenêtre `lstat`/`link`, absence de `fsync`) : documentés dans `doc/security.md` comme risques à valider par l'humain.
+- Mineur (choix par défaut sans l'humain) : reste à signaler, voir ci-dessous.
+- Mineur (cases du plan de test à cocher par l'humain) : reste à faire par l'humain.
+
+Régression : `git diff a60b811 HEAD -- src` relu. Les valeurs par défaut `?? ""` retirées au profit d'assertions de type (`host`, `method`, `url`) sont sûres : un hôte absent est refusé par `has(undefined)` ; méthode et URL sont toujours présentes côté serveur. `main.ts` découpé en `isEntryPoint` et `runCommandLine`, comportement inchangé et testé. Tri et construction du dossier simplifiés sans changement de résultat.
+
+### Points
+- [mineur] CLAUDE.md « Seuils » — la couverture 90/90 et la mutation 80 % sont étendues au stockage et au serveur : c'est un relèvement, jamais un recul, mais « modification d'un seuil » est réservée à l'humain. À faire confirmer.
+- [mineur] src/web/view.ts — 186 survivants de mutation (57,21 %), surtout noms de balises, classes et rôles que le faux document ne distingue pas ; `isSaving` n'est plus utilisé que par un test (code mort à retirer au prochain passage). Décision à prendre : inclure ou non la page dans le seuil permanent.
+- [mineur] doc/changes/creer-une-note/tasks.md — à signaler à l'humain, sans bloquer : (1) validation UTF-8 du fichier entier d'une note laissée sur 4 Kio, budget de 1 s non tenu à 1 Mo par note (1 640 à 1 924 ms mesurés, cache chaud, aucune mesure à froid) ; décision de compromis de performance ; (2) refus de démarrer sans carnet valide, choix par défaut pris sans l'humain ; (3) dossier illisible non choisissable, idem.
+- [mineur] doc/changes/creer-une-note/test-plan.md — cases à cocher par l'humain (lecteur d'écran, largeurs 720 et 2560 px, titres de 300 caractères, enregistrement lent) toujours non vues dans un navigateur.
+
+Bilan : 0 bloquant, 4 mineurs.
