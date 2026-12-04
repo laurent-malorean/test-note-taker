@@ -39,7 +39,10 @@ Projet pilote de la boîte à outils MALOREAN_DEVELOPER_TOOLBOX : il sert à vé
 
 ## Règles critiques
 
-Les règles de l'ontologie dont la violation coûte le plus (intégrité des notes, action irréversible), par leur identifiant. Elles restent écrites dans l'ontologie, à écrire au démarrage.
+Les règles de l'ontologie dont la violation coûte le plus (intégrité des notes, action irréversible), par leur identifiant. Elles restent écrites dans l'ontologie.
+- `note.jamais-ecrasee` : créer une note n'écrase jamais un fichier existant.
+- `note.ecriture-complete` : un fichier de note sur le disque est toujours complet.
+- `carnet.confinement` : rien n'est lu ni écrit en dehors du carnet, liens symboliques compris.
 
 ## Décisions réservées à l'humain
 
@@ -57,7 +60,7 @@ L'agent décide seul : écran classique assemblé avec les composants et patrons
 ## Commandes
 
 - Installer depuis un clone propre : `npm ci` (scripts d'installation désactivés par `.npmrc`)
-- Lancer l'application : à définir avec la première fonction
+- Lancer l'application : `npm start -- <chemin du carnet>` (dossier existant, jamais créé ; sinon refus « Carnet introuvable : indiquez le chemin d'un dossier existant ») ; page à l'adresse affichée, `http://127.0.0.1:4319/` par défaut, port changeable par la variable `NOTES_PORT`
 - Contrôles rapides (types et tests de la partie touchée) : `npm run typecheck` puis `npx vitest run <fichiers de test>`
 - Suite complète, avec types, sens des dépendances et directives natives : `npm run check`
 - Couverture lignes et branches, seuils compris : `npm run coverage`
@@ -78,7 +81,9 @@ Ceux du flux de développement, ou plus hauts ; jamais plus bas sans décision �
 ## Interface
 
 - Lois UI : `doc/toolbox/design/ux-ui/law-of-ui.md` ; architecture de l'interface : `doc/toolbox/design/ux-ui/ui-architecture.md`.
-- Constantes de design, catalogue des composants et largeurs supportées : à créer à l'étape « Interface » du démarrage (`doc/bootstrap.md`).
+- Constantes de design (couleurs, typographie, espacements, largeurs supportées) : `doc/design/design-constants.md`, écrites en propriétés CSS dans `src/web/styles.css` seulement.
+- Catalogue des composants et patron « liste et détail » : `doc/design/components.md`. Textes affichés : `src/web/messages.ts`.
+- Aucun style n'est écrit dans un élément (politique de sécurité du contenu) ; tout passe par des classes de `src/web/styles.css`.
 
 ## Environnements et données de test
 

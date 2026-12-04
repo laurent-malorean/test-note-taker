@@ -32,6 +32,7 @@
   --hauteur-controle: 32px;
   --rayon: 6px;
   --largeur-carnet: 280px;
+  --largeur-colonne: 720px; /* 80 caractères de la police à chasse fixe */
   --retrait-niveau: 16px;
   --hauteur-message: 40px;
   --focus: 2px solid var(--accent);
@@ -92,15 +93,15 @@ body {
 
 .target { margin: 0; font-size: var(--texte-courant); overflow-wrap: anywhere; }
 .help { margin: var(--espace-1) 0 var(--espace-3); font-size: var(--texte-petit); color: var(--texte-secondaire); }
+.note-column { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; width: 100%; max-width: var(--largeur-colonne); align-self: center; }
 .note-text {
-  flex: 1 1 auto; min-height: 12lh; width: 100%; max-width: 80ch; align-self: center; resize: none;
+  flex: 1 1 auto; min-height: 12lh; width: 100%; resize: none;
   padding: var(--espace-3); background: var(--surface); color: var(--texte);
   border: 1px solid var(--bordure-champ); border-radius: var(--rayon);
   font-family: var(--police-note); font-size: var(--texte-courant); line-height: var(--interligne-note);
 }
 .note-text.is-invalid { border-color: var(--danger); }
 
-.message-box { width: 100%; max-width: 80ch; align-self: center; }
 .message { display: flex; align-items: center; gap: var(--espace-2); }
 .message:empty { display: none; }
 .message-box { min-height: var(--hauteur-message); }
@@ -110,7 +111,7 @@ body {
 .message-error { color: var(--danger); background: var(--danger-fond); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.actions { display: flex; justify-content: flex-end; gap: var(--espace-2); width: 100%; max-width: 80ch; align-self: center; }
+.actions { display: flex; justify-content: flex-end; gap: var(--espace-2); width: 100%; }
 .button {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--espace-2);
   min-width: 96px; height: var(--hauteur-controle); padding: 0 var(--espace-4);

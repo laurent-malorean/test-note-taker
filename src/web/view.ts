@@ -119,7 +119,8 @@ export function mountView(doc: Document, host: HTMLElement, actions: ViewActions
   fresh.hidden = true;
   fresh.addEventListener("click", () => actions.newNote());
   const bar = el(doc, "div", "actions", save, fresh);
-  const notePanel = el(doc, "section", "panel panel-note", el(doc, "h2", "panel-title", messages.newNoteTitle), target, help, text, messageBox, bar);
+  const column = el(doc, "div", "note-column", text, messageBox, bar);
+  const notePanel = el(doc, "section", "panel panel-note", el(doc, "h2", "panel-title", messages.newNoteTitle), target, help, column);
 
   host.replaceChildren(el(doc, "main", "layout", notebookPanel, notePanel));
   text.focus();
