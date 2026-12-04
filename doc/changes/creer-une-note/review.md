@@ -49,3 +49,23 @@ Régression : `git diff a60b811 HEAD -- src` relu. Les valeurs par défaut `?? "
 - [mineur] doc/changes/creer-une-note/test-plan.md — cases à cocher par l'humain (lecteur d'écran, largeurs 720 et 2560 px, titres de 300 caractères, enregistrement lent) toujours non vues dans un navigateur.
 
 Bilan : 0 bloquant, 4 mineurs.
+
+## Passage 3
+Verdict : Accepté
+Révision : 11be887db6ec20e7fc998b5e9a351a748b5ab25d
+
+Passage limité au delta `508701d..11be887`. Vérifié par le juge : `git status --short` vide, branche à jour avec la branche principale. Relancé : `npm run check` (305 tests passent, 1 ignoré avec motif ; couverture lignes 99,84 %, branches 97,75 %, sans recul), `npm run deps` (aucune violation), traçabilité (OK), `npm run mutation` (98,78 %, mêmes 5 survivants et 3 sans couverture qu'au passage 2). Aucune exception ni dépendance ajoutée.
+
+Delta relu : seuls `src/web/styles.css` (3 lignes : `.message-box { flex: 0 0 auto; … }` et `.message-text { min-width: 0; overflow-wrap: anywhere; }`) et `tests/web/styles.test.ts` (nouveau) changent côté code ; aucun autre fichier de `src` n'a bougé. La CSS n'ajoute aucune valeur en dur (`0`, `anywhere`, `0 0 auto`, `var(--hauteur-message)` conservé) et aucun style n'est écrit dans un élément (le plan de sécurité reste respecté ; la page interdit d'ailleurs un style injecté, vu en essayant).
+
+Vu par le juge dans Chrome headless (profil et carnet temporaires, serveurs arrêtés, temporaires supprimés), 720 x 900, chemin de 8 dossiers de 45 caractères :
+- ancienne révision `508701d` : message de 70 mots, boîte de 580 à 837 px alors que le message mesure 383 px de haut (il déborde sous les boutons à 837 px) ; titre de 300 caractères sans espace, largeur de page 3 074 px.
+- révision jugée : même message, boîte de 471 à 853 px, boutons à 853 px (aucun chevauchement) ; titre de 300 caractères, largeur de page 720 px, boutons à 853 px. Concorde avec le bilan.
+
+Le test ajouté échoue sur l'ancienne CSS : exécuté avec la CSS de `508701d` dans un dossier temporaire, 2 tests sur 3 échouent (`flex: 0 0 auto` absent, `overflow-wrap` absent) ; le troisième (hauteur jamais fixée) passe, il garde une propriété déjà vraie.
+
+### Points
+- [mineur] tests/web/styles.test.ts — le test lit le texte de la CSS ; il prouve la présence des règles, pas le rendu. Limite déclarée dans le fichier et compensée par la mesure de rendu au bilan, confirmée ci-dessus. Pas d'action.
+- [mineur] test-plan.md — la case « Rendu aux largeurs supportées » reste non cochée, à re-vérifier par le QA, avec les écarts connus (noms de dossiers des niveaux 6 à 8 réduits à 720 px, titre de 300 lettres coupé dans l'arbre) : décision d'interface humaine. Les points du passage 2 restent valables, non rejugés.
+
+Bilan : 0 bloquant, 2 mineurs.
