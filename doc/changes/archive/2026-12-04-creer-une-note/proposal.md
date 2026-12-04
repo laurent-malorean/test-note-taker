@@ -60,3 +60,6 @@ Première fonction volontairement étroite, mais qui traverse toutes les fronti�
 ## Choix par défaut en l'absence de l'humain (2026-12-04)
 - Lancement sans chemin de carnet valide : le serveur refuse de démarrer, sans rien créer (`notes.afficher-carnet.carnet-introuvable`). À confirmer à la relecture humaine.
 - Un dossier illisible ne peut pas être choisi comme dossier de la nouvelle note. À confirmer à la relecture humaine.
+
+## Points confirmés par la fusion (2026-12-04)
+L'humain a demandé la fusion dans `main` : il accepte les choix par défaut ci-dessus, les risques de `doc/security.md`, le relèvement des seuils de couverture et de mutation au stockage et au serveur, et les deux écarts d'affichage à 720 px. Restent ouverts : la validation du fichier entier d'une note (seuls les 4 premiers Kio sont vérifiés, mesures dans `tasks.md`), la page hors du seuil de mutation permanent, et la vérification avec un lecteur d'écran.

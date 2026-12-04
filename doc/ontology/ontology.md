@@ -82,3 +82,4 @@ Ce que sont les choses du gestionnaire de notes. Méthode : `doc/toolbox/develop
 | Date | Décision | Changement | Statut |
 |---|---|---|---|
 | 2026-12-04 | TypeScript sur Node.js, sans framework ; outillage de contrôle | `archive/2026-12-04-choix-de-la-stack` | En vigueur |
+| 2026-12-04 | Première fonction : créer une note dans un dossier du carnet (nom de fichier déduit du titre, jamais d'écrasement, confinement au carnet) | `archive/2026-12-04-creer-une-note` | En vigueur |

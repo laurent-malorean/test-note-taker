@@ -25,7 +25,7 @@ Contrôle : `npm run deps` (dependency-cruiser, règles dans `.dependency-cruise
 
 ## Contrats
 
-- Entre la page et le serveur : l'API HTTP locale (`GET /api/notebook`, `POST /api/notes`), schéma dans `doc/changes/creer-une-note/technical-plan.md` puis, une fois livré, dans `src/contract/http-api.ts` (source unique, validée). Le serveur renvoie des codes d'erreur ; les messages affichés sont dans la page.
+- Entre la page et le serveur : l'API HTTP locale (`GET /api/notebook`, `POST /api/notes`), schéma dans `doc/changes/archive/2026-12-04-creer-une-note/technical-plan.md` puis, une fois livré, dans `src/contract/http-api.ts` (source unique, validée). Le serveur renvoie des codes d'erreur ; les messages affichés sont dans la page.
 - Sur le disque : chaque note est un fichier `.md`, lisible par tout éditeur. Format exact (nom de fichier, encodage, fins de ligne) : décision humaine en attente (questions de `creer-une-note`). Création toujours exclusive et complète : fichier temporaire caché (`.<aléatoire>.creating`), vidé sur le disque, puis relié sous son nom final par un lien physique, qui échoue si le nom existe.
 - Service de la page : les modules TypeScript de `src/web/` sont servis en JavaScript après effacement des types par Node (`stripTypeScriptTypes` de `node:module`), au démarrage, sans étape de construction ni dépendance. Liste fermée de fichiers, en-têtes de sécurité (CSP `default-src 'self'`, `nosniff`).
 
