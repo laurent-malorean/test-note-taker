@@ -13,8 +13,8 @@ Les onze étapes du plan technique, dans l'ordre. Critères nouveaux (absents du
 - [x] Étape 6 — Cas d'usage « afficher le carnet »
 - [x] Étape 7 — Stockage sur le disque
 - [x] Étape « contrat partagé » — `src/contract/`, règles de dépendances, preuve du contrôle
-- [ ] Étape 8 — API HTTP locale
-- [ ] Étape 9 — Service de la page
+- [x] Étape 8 — API HTTP locale
+- [x] Étape 9 — Service de la page
 - [ ] Étape 10 — Page, fondations de design (`doc/design/`), section « Interface » du `CLAUDE.md`
 - [ ] Étape 11 — Lancement (`npm start -- <carnet>`), essai sur l'application réelle
 - [ ] Suite complète, couverture, mutation au-dessus des seuils

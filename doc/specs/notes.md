@@ -7,7 +7,7 @@ Créer, afficher, modifier, ranger, supprimer et rechercher les notes du carnet.
 Carnet, Dossier, Note, Titre, Nom de fichier.
 
 ## Couverture
-75 critères, 64 testés, 11 sans test.
+75 critères, 68 testés, 7 sans test.
 
 ## Exigences
 
@@ -24,7 +24,7 @@ Le système doit afficher les dossiers et les notes du carnet choisi au lancemen
 - Étant donné un carnet qui contient le dossier « Travail », lui-même contenant le dossier « Projets », et une note à la racine du carnet
 - Quand l'utilisateur ouvre l'application
 - Alors il voit « Travail », « Projets » rangé dans « Travail », et la note à la racine
-- Test : ✅ tests/application/show-notebook.test.ts, tests/infrastructure/file-system-note-store.test.ts
+- Test : ✅ tests/application/show-notebook.test.ts, tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts
 
 ##### notes.afficher-carnet.carnet-introuvable
 - Étant donné l'application lancée avec un chemin qui n'existe pas, ou qui n'est pas un dossier, ou sans aucun chemin
@@ -140,7 +140,7 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Quand l'utilisateur crée dans « Travail » une note dont le texte est « Réunion\nOrdre du jour »
 - Alors un fichier `.md` existe dans « Travail », encodé en UTF-8, avec exactement ce texte
 - Et la note apparaît dans « Travail » sous le titre « Réunion »
-- Test : ✅ tests/application/create-note.test.ts, tests/infrastructure/file-system-note-store.test.ts
+- Test : ✅ tests/application/create-note.test.ts, tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts
 
 ##### notes.creer-note.a-la-racine
 - Étant donné un carnet
@@ -153,7 +153,7 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Quand l'utilisateur crée une note dans « Travail »
 - Alors la création est refusée avec le message « Ce dossier n'existe plus »
 - Et aucun dossier n'est recréé
-- Test : ✅ tests/application/create-note.test.ts, tests/infrastructure/file-system-note-store.test.ts
+- Test : ✅ tests/application/create-note.test.ts, tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts
 
 ##### notes.creer-note.sous-dossier
 - Étant donné le dossier « Projets » rangé dans « Travail »
@@ -179,7 +179,7 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Quand l'utilisateur enregistre la note
 - Alors la création est refusée avec le message « La note est vide »
 - Et aucun fichier n'est créé ni modifié dans le carnet
-- Test : ✅ tests/application/create-note.test.ts, tests/domain/note-policy.test.ts
+- Test : ✅ tests/application/create-note.test.ts, tests/domain/note-policy.test.ts, tests/server/http-server.test.ts
 
 ##### notes.creer-note.texte-que-des-espaces
 - Étant donné une zone de texte qui ne contient que des espaces, des tabulations et des sauts de ligne
@@ -187,7 +187,7 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Alors la création est refusée avec le message « La note est vide »
 - Et aucun fichier n'est créé ni modifié dans le carnet
 - Et le texte saisi reste à l'écran
-- Test : ✅ tests/domain/note-policy.test.ts
+- Test : ✅ tests/domain/note-policy.test.ts, tests/server/http-server.test.ts
 
 ##### notes.creer-note.texte-tres-long
 - Étant donné un texte de 5 Mo
@@ -207,7 +207,7 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Alors la création est refusée avec le message « La note est trop longue »
 - Et aucun fichier n'est créé ni modifié dans le carnet
 - Et le texte saisi reste à l'écran
-- Test : ✅ tests/application/create-note.test.ts, tests/domain/note-policy.test.ts
+- Test : ✅ tests/application/create-note.test.ts, tests/domain/note-policy.test.ts, tests/server/http-server.test.ts
 
 ##### notes.creer-note.double-envoi
 - Étant donné une note prête à être enregistrée
@@ -256,14 +256,14 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Étant donné une demande de création envoyée au serveur local dont le dossier ou le texte manque, ou n'est pas du texte (nombre, liste, objet, valeur nulle)
 - Quand le serveur la reçoit
 - Alors il refuse la demande, et aucun fichier ni dossier n'est créé ou modifié dans le carnet
-- Test : ❌ aucun
+- Test : ✅ tests/server/http-server.test.ts
 
 ##### notes.creer-note.dossier-devenu-fichier
 - Étant donné le dossier « Travail », remplacé par un fichier du même nom par un autre logiciel après l'ouverture de l'application
 - Quand l'utilisateur crée une note dans « Travail »
 - Alors la création est refusée avec le message « Ce dossier n'existe plus »
 - Et le fichier « Travail » est inchangé
-- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts
 ### notes.nommer-fichier
 Règle appliquée : ontologie › note.nom-depuis-titre
 
@@ -356,7 +356,7 @@ Si le nom de fichier déduit du titre est déjà pris dans le dossier, alors le 
 - Étant donné une note `Courses.md` dans « Travail »
 - Quand l'utilisateur crée dans « Travail » une autre note de titre « Courses »
 - Alors la nouvelle note est enregistrée sous `Courses 2.md`, et `Courses.md` est inchangé
-- Test : ✅ tests/domain/choose-file-name.test.ts, tests/infrastructure/file-system-note-store.test.ts
+- Test : ✅ tests/domain/choose-file-name.test.ts, tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts
 
 ##### notes.eviter-doublon.casse
 - Étant donné une note `courses.md` dans « Travail »
@@ -368,7 +368,7 @@ Si le nom de fichier déduit du titre est déjà pris dans le dossier, alors le 
 - Étant donné le dossier « Travail » sans note
 - Quand deux notes de titre « Courses » y sont créées en même temps
 - Alors deux fichiers distincts existent, chacun avec son texte complet
-- Test : ✅ tests/application/create-note.test.ts
+- Test : ✅ tests/application/create-note.test.ts, tests/server/http-server.test.ts
 
 ##### notes.eviter-doublon.forme-unicode
 - Étant donné une note `Café.md` dans « Travail », dont le nom est en forme Unicode décomposée
@@ -380,7 +380,7 @@ Si le nom de fichier déduit du titre est déjà pris dans le dossier, alors le 
 - Étant donné les notes `Courses.md` et `Courses 2.md` dans « Travail »
 - Quand l'utilisateur crée dans « Travail » une note de titre « Courses »
 - Alors la nouvelle note est enregistrée sous `Courses 3.md`, et les deux autres sont inchangées
-- Test : ✅ tests/domain/choose-file-name.test.ts
+- Test : ✅ tests/domain/choose-file-name.test.ts, tests/server/http-server.test.ts
 
 ##### notes.eviter-doublon.texte-inchange
 - Étant donné une note `Courses.md` dans « Travail »
@@ -412,7 +412,7 @@ Si le nom de fichier déduit du titre est déjà pris dans le dossier, alors le 
 - Étant donné le dossier « Travail » sans note
 - Quand une note de titre « Courses » et une note de titre « courses » y sont créées en même temps
 - Alors deux fichiers existent, de noms non équivalents, chacun avec son texte complet
-- Test : ✅ tests/application/create-note.test.ts
+- Test : ✅ tests/application/create-note.test.ts, tests/server/http-server.test.ts
 ### notes.refuser-ecrasement
 Règle appliquée : ontologie › note.jamais-ecrasee
 
@@ -425,21 +425,21 @@ Si un fichier apparaît sous le nom choisi entre le choix du nom et l'écriture,
 - Quand la note est écrite
 - Alors `Courses.md` garde le texte de l'autre logiciel
 - Et la note est enregistrée sous un autre nom
-- Test : ✅ tests/application/create-note.test.ts, tests/infrastructure/file-system-note-store.test.ts
+- Test : ✅ tests/application/create-note.test.ts, tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts
 
 ##### notes.refuser-ecrasement.fichier-apparu-casse
 - Étant donné un autre logiciel qui crée `courses.md` dans « Travail » juste après que le système a choisi le nom `Courses.md`
 - Quand la note est écrite
 - Alors `courses.md` garde le texte de l'autre logiciel
 - Et la note est enregistrée sous un nom de fichier non équivalent
-- Test : ✅ tests/application/create-note.test.ts, tests/infrastructure/file-system-note-store.test.ts
+- Test : ✅ tests/application/create-note.test.ts, tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts
 
 ##### notes.refuser-ecrasement.panne-apres-ecriture
 - Étant donné une note de titre « Courses » écrite dans `Courses.md` dans « Travail », dont la confirmation n'arrive pas à la page
 - Quand l'utilisateur relance l'enregistrement
 - Alors une deuxième note est créée sous `Courses 2.md`
 - Et `Courses.md` est inchangé, et aucun fichier existant n'est écrasé
-- Test : ✅ tests/application/create-note.test.ts
+- Test : ✅ tests/application/create-note.test.ts, tests/server/http-server.test.ts
 ### notes.ecrire-completement
 Règle appliquée : ontologie › note.ecriture-complete
 
@@ -453,7 +453,7 @@ Si l'écriture d'une note échoue, alors le système doit annoncer l'échec et n
 - Alors le système affiche « La note n'a pas pu être enregistrée »
 - Et aucun fichier, complet ou partiel, n'est ajouté au carnet
 - Et le texte saisi reste à l'écran
-- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts
 
 ##### notes.ecrire-completement.disque-plein
 - Étant donné un disque plein
@@ -461,7 +461,7 @@ Si l'écriture d'une note échoue, alors le système doit annoncer l'échec et n
 - Alors le système affiche « La note n'a pas pu être enregistrée »
 - Et aucun fichier, complet ou partiel, n'est ajouté au carnet
 - Et le texte saisi reste à l'écran
-- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts
 
 ##### notes.ecrire-completement.dossier-protege
 - Étant donné le dossier « Travail », protégé en écriture par le système
@@ -469,7 +469,7 @@ Si l'écriture d'une note échoue, alors le système doit annoncer l'échec et n
 - Alors le système affiche « La note n'a pas pu être enregistrée »
 - Et rien n'est ajouté ni modifié dans « Travail »
 - Et le texte saisi reste à l'écran
-- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts
 
 ##### notes.ecrire-completement.arret-brutal
 - Étant donné un arrêt brutal du serveur pendant l'écriture d'une note
@@ -485,14 +485,14 @@ Si l'écriture d'une note échoue, alors le système doit annoncer l'échec et n
 - Alors le système affiche « La note n'a pas pu être enregistrée »
 - Et aucun fichier existant n'est écrasé, et aucune note partielle n'est ajoutée au carnet
 - Et le texte saisi reste à l'écran
-- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts
 
 ##### notes.ecrire-completement.nouvel-essai
 - Étant donné une création qui a échoué avec « La note n'a pas pu être enregistrée »
 - Et la cause de l'échec disparue
 - Quand l'utilisateur enregistre de nouveau le texte resté à l'écran
 - Alors la note est créée une seule fois, avec exactement ce texte
-- Test : ✅ tests/application/create-note.test.ts
+- Test : ✅ tests/application/create-note.test.ts, tests/server/http-server.test.ts
 ### notes.refuser-hors-carnet
 Règle appliquée : ontologie › carnet.confinement
 
@@ -504,56 +504,56 @@ Si une création de note vise un emplacement en dehors du carnet, alors le syst�
 - Étant donné une demande de création dans le dossier `../ailleurs`
 - Quand le serveur la reçoit
 - Alors il refuse, et rien n'est écrit en dehors du carnet
-- Test : ✅ tests/domain/folder-path.test.ts
+- Test : ✅ tests/domain/folder-path.test.ts, tests/server/http-server.test.ts
 
 ##### notes.refuser-hors-carnet.lien-symbolique
 - Étant donné un dossier du carnet qui est un lien symbolique vers un dossier hors du carnet
 - Quand l'utilisateur crée une note dans ce dossier
 - Alors la création est refusée, et rien n'est écrit hors du carnet
-- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts
 
 ##### notes.refuser-hors-carnet.autre-site
 - Étant donné une page d'un autre site ouverte dans le navigateur
 - Quand elle envoie une demande de création au serveur local
 - Alors le serveur refuse, et rien n'est écrit
-- Test : ❌ aucun
+- Test : ✅ tests/server/http-server.test.ts
 
 ##### notes.refuser-hors-carnet.chemin-absolu
 - Étant donné une demande de création dans le dossier `/tmp`, ou dans un dossier d'une autre lettre de disque
 - Quand le serveur la reçoit
 - Alors il refuse, et rien n'est écrit en dehors du carnet ni dans le carnet
-- Test : ✅ tests/domain/folder-path.test.ts
+- Test : ✅ tests/domain/folder-path.test.ts, tests/server/http-server.test.ts
 
 ##### notes.refuser-hors-carnet.chemin-remontant-masque
 - Étant donné une demande de création dans `Travail/../../ailleurs`, ou avec `..` encodé dans l'adresse
 - Quand le serveur la reçoit
 - Alors il refuse, et rien n'est écrit en dehors du carnet
-- Test : ✅ tests/domain/folder-path.test.ts
+- Test : ✅ tests/domain/folder-path.test.ts, tests/server/http-server.test.ts
 
 ##### notes.refuser-hors-carnet.lien-symbolique-interieur
 - Étant donné à la racine du carnet, le lien symbolique « Raccourci » vers le dossier « Travail » du carnet
 - Quand une demande de création dans « Raccourci » arrive au serveur
 - Alors il refuse, et rien n'est écrit dans « Travail » ni ailleurs
-- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts
 
 ##### notes.refuser-hors-carnet.lien-symbolique-fichier
 - Étant donné dans « Travail », un lien symbolique `Courses.md` qui pointe vers un fichier hors du carnet, existant ou non
 - Quand l'utilisateur crée dans « Travail » une note de titre « Courses »
 - Alors le fichier pointé n'est ni créé ni modifié
 - Et le lien est inchangé, et la note est enregistrée sous un autre nom de fichier
-- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts
 
 ##### notes.refuser-hors-carnet.autre-nom-de-machine
 - Étant donné une page d'un autre site qui joint le serveur local sous un nom de machine qui pointe vers l'ordinateur de l'utilisateur
 - Quand elle envoie une demande de création
 - Alors le serveur refuse, et rien n'est écrit
-- Test : ❌ aucun
+- Test : ✅ tests/server/http-server.test.ts
 
 ##### notes.refuser-hors-carnet.autre-machine
 - Étant donné une autre machine du réseau local
 - Quand elle envoie une demande de création au serveur
 - Alors la demande n'atteint pas le serveur, et rien n'est écrit
-- Test : ❌ aucun
+- Test : ✅ tests/server/http-server.test.ts
 ## Critères de succès
 - Une note créée s'ouvre dans un autre éditeur de texte avec exactement le texte saisi.
 - Aucune note n'est jamais écrasée ni perdue lors d'une création, quel que soit l'enchaînement.
