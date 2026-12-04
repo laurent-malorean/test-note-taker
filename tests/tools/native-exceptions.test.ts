@@ -84,6 +84,9 @@ describe("main, sur un vrai dépôt git", () => {
   const run = () => main(root, (line) => lines.push(line));
 
   beforeEach(() => {
+    // Lancés depuis un hook git, les tests héritent de GIT_INDEX_FILE, GIT_DIR… :
+    // le dépôt temporaire écrirait alors dans l'index du vrai dépôt.
+    for (const name of Object.keys(process.env)) if (name.startsWith("GIT_")) delete process.env[name];
     root = mkdtempSync(join(tmpdir(), "native-exceptions-"));
     lines = [];
     git("init", "-q", "-b", "main");
