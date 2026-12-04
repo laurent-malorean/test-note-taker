@@ -16,7 +16,7 @@ Fiche suivie : `doc/toolbox/developer/driven-development/project-bootstrap.md`. 
 - **Chaîne de contrôle** — prouvée en local :
   - commit (7,4 secondes mesurées) : types, sens des dépendances, directives natives sans motif et leur compte par famille, tests avec couverture et seuils, contrôles communs, secrets ;
   - seuil de couverture du métier refusé sur un test trop faible (branches 50 % pour 90 % exigés), seuil de mutation refusé (score 54,55 % pour 80 %), sur des fichiers temporaires retirés ensuite ;
-  - CI (`.github/workflows/ci.yml`) : version fusionnée sur chaque pull request, mutation du métier, mutation complète chaque nuit. Non encore vue tourner sur GitHub.
+  - CI (`.github/workflows/ci.yml`) : version fusionnée sur chaque pull request, mutation du métier, mutation complète chaque nuit ; lancée aussi à chaque branche poussée. Vue réussir sur GitHub le 2026-12-04 en 16 secondes.
   - Partiel : la règle « sans recul » de la couverture et de la mutation n'a pas encore de référence mesurée ; la mesure automatique de la dérive est à installer à la première revue de dérive.
 - **Interface** — à faire : fondations, premiers composants et écran de référence, avec la première fonction.
 - **Observabilité** — sans objet : pas de service exposé ni permanent.
