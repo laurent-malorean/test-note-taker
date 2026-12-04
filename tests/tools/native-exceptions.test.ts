@@ -9,7 +9,7 @@ import { check, findDirectives, hasReason, isChecked, main } from "../../tools/n
 // ne contienne lui-même aucune directive ni aucune exception.
 const TS_IGNORE = "// @ts-" + "ignore";
 const V8_IGNORE = "/* v8 " + "ignore next */";
-const REASON = "// excep" + "tion: typage.module-sans-types — bibliothèque sans types";
+const REASON = "// excep" + "tion: typage.module-sans-types — module sans types";
 
 const tree = (entries: Record<string, string>) => new Map(Object.entries(entries));
 

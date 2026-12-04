@@ -4,13 +4,13 @@ Une page. Règles générales : `doc/toolbox/developer/security/code-security.md
 
 ## Données sensibles et où elles vivent
 
-- Les notes de l'utilisateur : fichiers Markdown dans un dossier de notes choisi par lui, sur son disque. Elles peuvent contenir des informations personnelles. Rien n'est envoyé ailleurs.
+- Les notes de l'utilisateur : fichiers Markdown dans son carnet, un dossier choisi par lui sur son disque. Elles peuvent contenir des informations personnelles. Rien n'est envoyé ailleurs.
 - Aucun secret n'est nécessaire au fonctionnement.
 
 ## Acteurs et droits
 
 - Un seul acteur : l'utilisateur de la machine. Il a tous les droits sur ses notes.
-- Le serveur local ne lit et n'écrit que dans le dossier de notes : tout chemin est résolu (liens symboliques compris) puis vérifié comme étant dans ce dossier avant chaque lecture ou écriture.
+- Le serveur local ne lit et n'écrit que dans le carnet : tout chemin est résolu (liens symboliques compris) puis vérifié comme étant dans le carnet avant chaque lecture ou écriture.
 
 ## Frontières de confiance
 

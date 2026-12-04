@@ -83,9 +83,9 @@ Ceux du flux de développement, ou plus hauts ; jamais plus bas sans décision �
 ## Environnements et données de test
 
 - Machine locale uniquement.
-- Données de test : dossiers de notes créés par les tests dans un répertoire temporaire, jamais le dossier de notes réel de l'utilisateur.
+- Données de test : carnets créés par les tests dans un dossier temporaire, jamais le carnet réel de l’utilisateur.
 
 ## Droits de l'agent et limites
 
-- L'agent lance les tests et l'application en local. Il ne lit ni n'écrit jamais le dossier de notes réel de l'utilisateur.
+- L'agent lance les tests et l'application en local. Il ne lit ni n'écrit jamais le carnet réel de l’utilisateur.
 - Jamais de contournement d'un contrôle (`--no-verify`, test désactivé, seuil baissé).
