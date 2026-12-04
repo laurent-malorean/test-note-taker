@@ -30,7 +30,7 @@ python3 tools/install/toolbox_install.py install <chemin du projet>
 
 Puis, dans le projet :
 
-1. Activer le hook une fois : `git config core.hooksPath tools/toolbox-checks`. Si le projet a déjà des hooks dans un autre dossier, appeler plutôt `tools/toolbox-checks/pre-commit` depuis son hook `pre-commit` existant : `core.hooksPath` remplace tout le dossier des hooks.
+1. Activer le hook une fois : `git config core.hooksPath tools/toolbox-checks`. Les hooks `pre-commit` et `pre-push` de la boîte à outils lancent d'abord ceux du projet placés dans `.git/hooks/` : ses gardes locales restent actives. Un projet qui garde ses hooks ailleurs appelle `tools/toolbox-checks/pre-commit` depuis le sien.
 2. Remplir `CLAUDE.md` (chaque `<…>`) et `toolbox-checks.json` (`test_paths` désigne les fichiers de test ; un motif avec `*` couvre les tests placés à côté du code, par exemple `src/*.test.ts`).
 3. Commiter le tout dans un seul commit : `chore: boîte à outils <révision>`.
 4. Suivre la fiche de démarrage : `doc/toolbox/developer/driven-development/project-bootstrap.md`.

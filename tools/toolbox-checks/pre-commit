@@ -1,6 +1,12 @@
 #!/bin/sh
 # Hook git : contrôles communs avant chaque commit.
 # Installation dans un projet : git config core.hooksPath tools/toolbox-checks
+# Les hooks propres au projet, posés dans .git/hooks/, restent actifs : ils sont lancés d'abord
+# (core.hooksPath remplace sinon tout ce dossier, et leurs gardes disparaîtraient en silence).
 DIR=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(git rev-parse --show-toplevel)
+LOCAL="$(git rev-parse --git-common-dir)/hooks/pre-commit"
+if [ -x "$LOCAL" ]; then
+  "$LOCAL" "$@" || exit $?
+fi
 exec python3 "$DIR/toolbox_checks.py" --root "$ROOT" commit

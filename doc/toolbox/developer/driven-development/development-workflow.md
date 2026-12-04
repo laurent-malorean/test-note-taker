@@ -170,6 +170,9 @@ Un résultat de mutation n'est compté que s'il est sûr :
 - **Un lot sans résultat n'est jamais compté réussi** : il est noté « coupé », « échec avant la fin » ou « sans bilan ».
 - **Les caches et le parallélisme de l'outil sont éprouvés** : une exécution incrémentale qui garde un ancien verdict, ou deux exécutions parallèles qui partagent un dossier de compilation, donnent de faux résultats. Chaque exécution parallèle a son propre dossier ; un test qui tue un mutant connu doit changer le verdict au passage suivant.
 
+- **Le périmètre de la mutation couvre tous les endroits où une règle critique est appliquée.** Chaque chemin de la colonne « Appliquée où » de l'ontologie est dans le périmètre muté : le métier, mais aussi l'infrastructure (stockage, accès au disque ou à la base) et la frontière (serveur, API) quand c'est là que la règle est vérifiée. Un périmètre limité au domaine laisse passer des défauts réels avec un score vert (mesuré sur un projet : 83 % puis 99 % en élargissant à l'infrastructure et au serveur). Sans zone mutée pour une règle critique, le juge bloque.
+- **Une commande lancée depuis un hook est isolée de git.** Les variables `GIT_*` posées par git dans un hook (index, dépôt) ne doivent pas atteindre les tests : sinon un test qui crée ses propres dépôts agit sur l'index du commit en cours. `toolbox_checks.py commit` les retire pour les `commit_commands` ; un hook propre au projet fait de même.
+
 ### Les seuils
 
 | Mesure | Code métier (domaine, cas d'usage) | Reste du code |

@@ -370,6 +370,12 @@ def check_traceability(cfg: Config, strict: bool = False) -> Tuple[List[str], Li
             f"{CONFIG_NAME} : « test_paths » absent ; sans lui aucune annotation n'est comptée comme test"
         )
 
+    if (specs.criteria or rules) and cfg.has_test_paths and not any(True for _ in _test_files(cfg)):
+        errors.append(
+            f"{CONFIG_NAME} : « test_paths » ne désigne aucun fichier de test lisible ; "
+            "un contrôle qui n'a rien lu ne prouve rien"
+        )
+
     for identifier, requirement in specs.requirements.items():
         if not requirement["criteria"]:
             errors.append(f"{requirement['where']} : l'exigence « {identifier} » n'a aucun critère d'acceptation")
@@ -753,6 +759,13 @@ def check_release(cfg: Config, change: Path) -> List[str]:
     return errors
 
 
+def _clean_git_env() -> Dict[str, str]:
+    """Environnement sans les variables GIT_* que git pose dans un hook (index, dépôt, arbre de
+    travail) : une commande lancée depuis le hook, des tests par exemple, agirait sinon sur
+    le dépôt et l'index du commit en cours au lieu de ses propres dépôts temporaires."""
+    return {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+
 def _git(cfg: Config, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["git", *args], cwd=cfg.root, capture_output=True, text=True)
 
@@ -893,7 +906,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         ok = _report("Fichiers générés", extract_errors) and ok
         for command in cfg.commit_commands:
             print(f"[Projet] {command}")
-            if subprocess.run(command, shell=True, cwd=cfg.root).returncode != 0:
+            if subprocess.run(command, shell=True, cwd=cfg.root, env=_clean_git_env()).returncode != 0:
                 print(f"  ✗ échec : {command}")
                 ok = False
         return 0 if ok else 1

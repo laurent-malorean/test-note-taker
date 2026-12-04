@@ -1,0 +1,8 @@
+#!/bin/sh
+# Hook git : garde les hooks pre-push propres au projet (.git/hooks/pre-push) actifs quand
+# core.hooksPath pointe sur ce dossier. Les contrôles communs tournent au commit, pas au push.
+LOCAL="$(git rev-parse --git-common-dir)/hooks/pre-push"
+if [ -x "$LOCAL" ]; then
+  exec "$LOCAL" "$@"
+fi
+exit 0

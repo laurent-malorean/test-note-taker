@@ -39,6 +39,7 @@ Tu es le QA de l'équipe d'agents. Tu travailles seul, avec un contexte neuf : t
 - Outils pour agents (MCP, API) : un critère qui envoie chaque champ avec un mauvais type et attend un refus.
 - Interface : pour chaque geste d'édition touché, l'état du texte, du curseur et du focus après le geste, y compris sur un contenu vide ; deux gestes rapides qui forment une seule intention (début puis fin) ne perdent pas le premier.
 - Droits : chaque refus a son critère, qui vérifie aussi que rien n'a changé.
+- Interface touchée : dans `test-plan.md`, une vérification manuelle « rendu mesuré dans un vrai navigateur » à la largeur minimale et à la largeur maximale supportées, avec le contenu le plus long attendu (noms longs, imbrication maximale, texte 30 % plus long) : aucun défilement horizontal de la page, aucun contrôle essentiel tronqué ou recouvert, aucun libellé réduit à moins de 3 caractères. Le rendu se mesure (largeur du contenu, débordements), il ne se déduit pas du code.
 - Fonctions transversales listées dans `test-plan.md` (créer, lire, modifier, supprimer, restaurer, rechercher, ouvrir depuis une autre vue, référencer, exporter, importer, droits, modification externe) : chacune couverte par un critère ou « non applicable » avec sa raison.
 - Les critères emploient les mots de l'ontologie.
 

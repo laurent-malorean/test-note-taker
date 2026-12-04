@@ -1,5 +1,8 @@
 """Tests des contrôles communs. Lancer : python3 -m unittest discover tools/toolbox-checks/tests"""
 import datetime
+import json
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -120,6 +123,7 @@ class Base(unittest.TestCase):
         self.p.write("doc/ontology/ontology.md", ONTOLOGY)
         self.p.write("doc/specs/bidules.md", SPEC)
         self.p.write("toolbox-checks.json", '{"test_paths": ["tests"]}')
+        self.p.write("tests/base_test.py", "# fichier de test sans annotation\n")
 
     def tearDown(self):
         self.p.close()
@@ -800,6 +804,23 @@ class CliTest(Base):
         self.assertEqual(code, 1)
         self.assertIn("échec", out)
 
+    def test_commit_commands_do_not_inherit_git_variables(self):
+        self._complete_tests()
+        self.run_cli("traceability", "--write")
+        probe = 'test -z "$GIT_INDEX_FILE" && test -z "$GIT_DIR"'
+        self.p.write("toolbox-checks.json",
+                     json.dumps({"test_paths": ["tests"], "commit_commands": [probe]}))
+        old = {k: os.environ.get(k) for k in ("GIT_INDEX_FILE", "GIT_DIR")}
+        os.environ["GIT_INDEX_FILE"] = "/tmp/x"
+        os.environ["GIT_DIR"] = "/tmp/y"
+        try:
+            self.assertEqual(self.run_cli("commit")[0], 0)
+        finally:
+            for k, v in old.items():
+                os.environ.pop(k, None)
+                if v is not None:
+                    os.environ[k] = v
+
     def test_release_command_archives(self):
         self._complete_tests()
         self.p.write("doc/changes/demo/proposal.md", PROPOSAL)
@@ -827,6 +848,16 @@ class TestPathsTest(Base):
         errors, _ = tc.check_traceability(self.p.config())
         self.assertTrue(any("test_paths" in e for e in errors), errors)
 
+    def test_test_paths_matching_no_file_is_error(self):
+        self.p.write("toolbox-checks.json", '{"test_paths": ["nulle-part", "absent/*.test.ts"]}')
+        errors, _ = tc.check_traceability(self.p.config())
+        self.assertTrue(any("aucun fichier de test" in e for e in errors), errors)
+
+    def test_test_paths_with_a_file_is_not_that_error(self):
+        self.p.write("tests/one_test.py", "# rien\n")
+        errors, _ = tc.check_traceability(self.p.config())
+        self.assertFalse(any("aucun fichier de test" in e for e in errors), errors)
+
     def test_missing_test_paths_is_fine_on_an_empty_project(self):
         p = Project()
         try:
@@ -850,6 +881,51 @@ class TestPathsTest(Base):
         tested = tc._tests_by_id(self.p.config())
         self.assertIn("bidules.creer.nominal", tested)
         self.assertNotIn("bidules.creer.erreur", tested)
+
+
+class HookChainTest(unittest.TestCase):
+    """Le hook de la boîte à outils garde actifs les hooks propres au projet."""
+
+    def setUp(self):
+        self.p = Project()
+        self.p.git("init", "-q")
+        hooks = self.p.root / "tools/toolbox-checks"
+        hooks.mkdir(parents=True)
+        for name in ("pre-commit", "pre-push", "toolbox_checks.py"):
+            shutil.copy(Path(tc.__file__).parent / name, hooks / name)
+        self.p.write("toolbox-checks.json", "{}")
+
+    def tearDown(self):
+        self.p.close()
+
+    def _local(self, name, body):
+        path = self.p.root / ".git/hooks" / name
+        path.write_text("#!/bin/sh\n" + body)
+        path.chmod(0o755)
+
+    def _run(self, name, *args):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        return subprocess.run([str(self.p.root / "tools/toolbox-checks" / name), *args],
+                              cwd=self.p.root, capture_output=True, text=True, env=env)
+
+    def test_failing_local_pre_commit_blocks_the_commit(self):
+        self._local("pre-commit", "echo garde-locale >&2\nexit 1\n")
+        result = self._run("pre-commit")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("garde-locale", result.stderr)
+
+    def test_without_local_hook_common_checks_run(self):
+        result = self._run("pre-commit")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Vocabulaire", result.stdout)
+
+    def test_local_pre_push_is_kept_and_receives_its_arguments(self):
+        self._local("pre-push", 'echo "$1" > "$(dirname "$0")/vu"\nexit 3\n')
+        self.assertEqual(self._run("pre-push", "origin").returncode, 3)
+        self.assertEqual((self.p.root / ".git/hooks/vu").read_text().strip(), "origin")
+
+    def test_pre_push_without_local_hook_passes(self):
+        self.assertEqual(self._run("pre-push", "origin").returncode, 0)
 
 
 class ExceptionsTest(Base):

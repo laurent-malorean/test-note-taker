@@ -6,6 +6,27 @@ Chaque version liste ce qui change et les **actions à faire dans les projets** 
 - **Mineure** : règle, fiche ou contrôle ajouté, sans action obligatoire.
 - **Correctif** : précision sans effet sur les projets.
 
+## v1.1.0 — 2026-12-04
+
+Corrections issues du premier projet bâti avec l'équipe d'agents (gestionnaire de notes Markdown).
+
+### Ce qui change
+
+- **Hooks** : `pre-commit` et `pre-push` de `tools/toolbox-checks/` lancent d'abord les hooks du même nom de `.git/hooks/`. Avant, activer `core.hooksPath` supprimait en silence les gardes locales du projet (adresse de commit, secrets). Un hook local qui échoue bloque.
+- **Contrôle qui n'a rien lu** : `traceability` échoue si `test_paths` ne désigne aucun fichier lisible alors que le projet a des critères ou des règles (un chemin mal écrit passait vert).
+- **Tests isolés de git** : les `commit_commands` sont lancés sans les variables `GIT_*` posées dans un hook. Avant, des tests qui créent leurs dépôts temporaires corrompaient l'index du commit en cours.
+- **Périmètre de la mutation** : il couvre chaque chemin de « Appliquée où » d'une règle critique (infrastructure et frontière comprises), sinon le juge bloque. Fiche de flux et définition du juge mises à jour.
+- **Rendu aux largeurs limites** : le modèle de plan de test contient une vérification manuelle mesurée dans un vrai navigateur (largeurs minimale et maximale, contenu le plus long) ; la QA doit l'écrire pour toute interface touchée et le designer chiffre le pire cas d'une imbrication ou d'une liste.
+- **Démarrage** : chaque contrôle d'analyse doit échouer s'il n'a lu aucun fichier ; chacun est prouvé une fois sur une violation volontaire.
+
+### Actions dans les projets
+
+1. Mettre à jour : `python3 tools/install/toolbox_install.py install <projet>`, puis `chmod +x tools/toolbox-checks/pre-push`.
+2. Si le projet a ses propres hooks dans `.git/hooks/`, rien d'autre : ils sont de nouveau lancés. S'il les avait recopiés dans le hook de la boîte à outils, retirer la copie.
+3. Vérifier que `test_paths` désigne bien des fichiers de test ; le contrôle le refuse sinon.
+4. Pour un projet avec une règle critique : ajouter à la mutation les dossiers listés dans « Appliquée où ».
+5. Un changement en cours avec une interface : ajouter au `test-plan.md` la ligne de rendu aux largeurs limites (voir le modèle).
+
 ## v1.0.0 — 2026-12-04
 
 Première version numérotée.
