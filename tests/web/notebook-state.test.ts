@@ -233,3 +233,47 @@ describe("avertissement avant fermeture", () => {
     expect(s.hasUnsavedText(s.edit(typed, ""))).toBe(false);
   });
 });
+
+describe("réponses tardives et choix du dossier", () => {
+  it("numérote chaque lecture : la suivante porte le numéro suivant", () => {
+    const first = s.startLoad(s.initialState());
+    expect(first.load).toEqual({ kind: "loading", id: 2 });
+    expect(s.startLoad(first).load).toEqual({ kind: "loading", id: 3 });
+  });
+
+  it("ignore la réponse d'une lecture quand le carnet est déjà prêt ou en échec", () => {
+    const state = ready();
+    const other: FolderView = { path: "", name: "", folders: [], notes: [] };
+    expect(s.loaded(state, 1, other)).toBe(state);
+    expect(s.loadFailed(state, 1)).toBe(state);
+  });
+
+  it("revient à la racine quand le dossier choisi est devenu illisible", () => {
+    const chosen = s.chooseFolder(ready(), "Travail");
+    const started = s.startLoad(chosen);
+    const unreadable: FolderView = { ...tree(), folders: [{ path: "Travail", name: "Travail", unreadable: true, folders: [], notes: [] }] };
+    expect(s.loaded(started, started.load.kind === "loading" ? started.load.id : -1, unreadable).chosenFolder).toBe("");
+  });
+
+  it("n'accepte aucun choix de dossier avant que le carnet soit lu", () => {
+    const loading = s.initialState();
+    expect(s.chooseFolder(loading, "Travail")).toBe(loading);
+    expect(s.chooseFolder(loading, "")).toBe(loading);
+  });
+
+  it("choisir la racine ne déplie rien", () => {
+    expect([...s.chooseFolder(ready(), "").expanded]).toEqual([]);
+    expect([...s.chooseFolder(ready(), "Travail/Projets").expanded].sort()).toEqual(["Travail", "Travail/Projets"]);
+  });
+
+  it("une réponse d'enregistrement hors d'un envoi, ou d'un autre envoi, ne change rien", () => {
+    const idle = ready();
+    expect(s.saveSucceeded(idle, 1, note("", "x.md", "x"))).toBe(idle);
+    expect(s.saveFailed(idle, 1, "write-failed")).toBe(idle);
+    const sending = s.submit(s.edit(idle, "Courses")).state;
+    const id = sending.save.kind === "saving" ? sending.save.id : -1;
+    expect(s.saveSucceeded(sending, id + 1, note("", "x.md", "x"))).toBe(sending);
+    expect(s.saveFailed(sending, id + 1, "write-failed")).toBe(sending);
+  });
+});
+

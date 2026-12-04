@@ -139,6 +139,36 @@ describe("affichage du carnet", () => {
     expect(app.root.all((e) => e.tagName === "img")).toEqual([]);
   });
 
+  it("n'interprète jamais un nom de dossier, un titre enregistré ni un message du serveur comme du HTML", async () => {
+    const hostile = '<img src=x onerror="alert(1)"><script>alert(2)<script>'; // sans « / » : un chemin de dossier ne peut pas en contenir
+    const tree: FolderView = { ...emptyTree, folders: [{ path: hostile, name: hostile, folders: [], notes: [] }] };
+    const app = await open({ tree });
+    expect(app.row(`Dossier ${hostile}`).textContent).toContain(hostile);
+    app.row(`Dossier ${hostile}`).click();
+    expect(app.byId("note-target").textContent).toBe(`Nouvelle note dans : ${hostile}`);
+    app.type(hostile);
+    app.save().click();
+    expect(app.byId("message-status").textContent).toContain(`Enregistrement dans ${hostile}`);
+    app.posts[0]?.release(201, { note: { folder: hostile, fileName: "x.md", title: hostile } });
+    await settle();
+    expect(app.byId("message-status").textContent).toContain(hostile);
+    expect(app.text().value).toBe(hostile);
+    expect(app.root.all((e) => ["img", "script"].includes(e.tagName))).toEqual([]);
+  });
+
+  it("ne réécrit pas la zone de texte pendant la saisie : le texte et le curseur de l'utilisateur ne sont jamais remplacés", async () => {
+    const app = await open();
+    const field = app.text();
+    let writes = 0;
+    let stored = "";
+    Object.defineProperty(field, "value", { get: () => stored, set: (v: string) => ((stored = v), (writes += 1)) });
+    stored = "Courses";
+    writes = 0;
+    field.dispatch("input");
+    expect(writes).toBe(0);
+    expect(stored).toBe("Courses");
+  });
+
   // @spec notes.afficher-carnet.note-illisible
   it("affiche une note illisible grisée, sous son nom de fichier, avec la mention « illisible »", async () => {
     const app = await open();
