@@ -16,7 +16,7 @@ Les onze étapes du plan technique, dans l'ordre. Critères nouveaux (absents du
 - [x] Étape 8 — API HTTP locale
 - [x] Étape 9 — Service de la page
 - [ ] Étape 10 — Page, fondations de design (`doc/design/`), section « Interface » du `CLAUDE.md`
-- [ ] Étape 11 — Lancement (`npm start -- <carnet>`), essai sur l'application réelle
+- [x] Étape 11 (code et tests ; essai réel à suivre) — Lancement (`npm start -- <carnet>`), essai sur l'application réelle
 - [ ] Suite complète, couverture, mutation au-dessus des seuils
 
 ## Rattachements des critères absents du découpage du plan technique

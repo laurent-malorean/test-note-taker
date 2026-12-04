@@ -7,7 +7,7 @@ Créer, afficher, modifier, ranger, supprimer et rechercher les notes du carnet.
 Carnet, Dossier, Note, Titre, Nom de fichier.
 
 ## Couverture
-75 critères, 68 testés, 7 sans test.
+75 critères, 75 testés, 0 sans test.
 
 ## Exigences
 
@@ -24,20 +24,20 @@ Le système doit afficher les dossiers et les notes du carnet choisi au lancemen
 - Étant donné un carnet qui contient le dossier « Travail », lui-même contenant le dossier « Projets », et une note à la racine du carnet
 - Quand l'utilisateur ouvre l'application
 - Alors il voit « Travail », « Projets » rangé dans « Travail », et la note à la racine
-- Test : ✅ tests/application/show-notebook.test.ts, tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts
+- Test : ✅ tests/application/show-notebook.test.ts, tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts, tests/web/api-client.test.ts, tests/web/page.test.ts
 
 ##### notes.afficher-carnet.carnet-introuvable
 - Étant donné l'application lancée avec un chemin qui n'existe pas, ou qui n'est pas un dossier, ou sans aucun chemin
 - Quand le serveur démarre
 - Alors il refuse de démarrer, affiche « Carnet introuvable : indiquez le chemin d'un dossier existant » et ne crée aucun dossier
-- Test : ❌ aucun
+- Test : ✅ tests/server/main.test.ts
 
 ##### notes.afficher-carnet.carnet-choisi-au-lancement
 - Étant donné l'application lancée avec le chemin du dossier « Mes notes », qui contient la note `Courses.md`
 - Quand l'utilisateur ouvre l'application
 - Alors il voit « Courses » à la racine du carnet, et aucun fichier hors de « Mes notes » n'est affiché
 - Et la page ne propose aucun choix d'un autre carnet
-- Test : ✅ tests/infrastructure/file-system-note-store.test.ts
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts, tests/server/main.test.ts, tests/web/page.test.ts
 
 ##### notes.afficher-carnet.titre
 - Étant donné une note dont le fichier s'appelle `a.md` et dont la première ligne est « Courses »
@@ -49,7 +49,7 @@ Le système doit afficher les dossiers et les notes du carnet choisi au lancemen
 - Étant donné un carnet sans dossier ni note
 - Quand l'utilisateur ouvre l'application
 - Alors il voit que le carnet est vide et comment créer sa première note
-- Test : ✅ tests/application/show-notebook.test.ts, tests/infrastructure/file-system-note-store.test.ts
+- Test : ✅ tests/application/show-notebook.test.ts, tests/infrastructure/file-system-note-store.test.ts, tests/web/notebook-state.test.ts, tests/web/page.test.ts
 
 ##### notes.afficher-carnet.autres-fichiers
 - Étant donné un carnet qui contient `liste.txt`, `photo.png` et la note `Courses.md`
@@ -61,7 +61,7 @@ Le système doit afficher les dossiers et les notes du carnet choisi au lancemen
 - Étant donné une note dont la première ligne est « Été 🌞 à Kraków »
 - Quand l'utilisateur ouvre l'application
 - Alors la note est affichée sous le titre « Été 🌞 à Kraków », sans caractère abîmé
-- Test : ✅ tests/domain/title.test.ts, tests/infrastructure/file-system-note-store.test.ts
+- Test : ✅ tests/domain/title.test.ts, tests/infrastructure/file-system-note-store.test.ts, tests/web/page.test.ts
 
 ##### notes.afficher-carnet.fins-de-ligne-windows
 - Étant donné une note écrite par un autre éditeur avec des fins de ligne Windows, dont la première ligne est « Courses »
@@ -89,7 +89,7 @@ Le système doit afficher les dossiers et les notes du carnet choisi au lancemen
 - Alors les autres notes et les dossiers sont affichés normalement
 - Et la note illisible est affichée grisée, sous son nom de fichier, avec la mention « illisible »
 - Et le fichier illisible n'est ni modifié ni supprimé
-- Test : ✅ tests/application/show-notebook.test.ts, tests/infrastructure/file-system-note-store.test.ts
+- Test : ✅ tests/application/show-notebook.test.ts, tests/infrastructure/file-system-note-store.test.ts, tests/web/page.test.ts
 
 ##### notes.afficher-carnet.dossier-illisible
 - Étant donné le dossier « Archives » que le système n'a pas le droit de lire
@@ -98,7 +98,7 @@ Le système doit afficher les dossiers et les notes du carnet choisi au lancemen
 - Alors « Travail » et son contenu sont affichés normalement
 - Et « Archives » est affiché grisé, sous son nom, avec la mention « illisible »
 - Et « Archives » n'est ni modifié ni supprimé
-- Test : ✅ tests/application/show-notebook.test.ts, tests/infrastructure/file-system-note-store.test.ts
+- Test : ✅ tests/application/show-notebook.test.ts, tests/infrastructure/file-system-note-store.test.ts, tests/web/page.test.ts
 
 ##### notes.afficher-carnet.elements-caches
 - Étant donné un carnet qui contient la note `Courses.md`, le fichier caché `.brouillon.md` et le dossier caché `.obsidian` contenant `Réglages.md`
@@ -140,7 +140,7 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Quand l'utilisateur crée dans « Travail » une note dont le texte est « Réunion\nOrdre du jour »
 - Alors un fichier `.md` existe dans « Travail », encodé en UTF-8, avec exactement ce texte
 - Et la note apparaît dans « Travail » sous le titre « Réunion »
-- Test : ✅ tests/application/create-note.test.ts, tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts
+- Test : ✅ tests/application/create-note.test.ts, tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts, tests/web/api-client.test.ts
 
 ##### notes.creer-note.a-la-racine
 - Étant donné un carnet
@@ -153,7 +153,7 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Quand l'utilisateur crée une note dans « Travail »
 - Alors la création est refusée avec le message « Ce dossier n'existe plus »
 - Et aucun dossier n'est recréé
-- Test : ✅ tests/application/create-note.test.ts, tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts
+- Test : ✅ tests/application/create-note.test.ts, tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts, tests/web/messages.test.ts, tests/web/page.test.ts
 
 ##### notes.creer-note.sous-dossier
 - Étant donné le dossier « Projets » rangé dans « Travail »
@@ -179,7 +179,7 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Quand l'utilisateur enregistre la note
 - Alors la création est refusée avec le message « La note est vide »
 - Et aucun fichier n'est créé ni modifié dans le carnet
-- Test : ✅ tests/application/create-note.test.ts, tests/domain/note-policy.test.ts, tests/server/http-server.test.ts
+- Test : ✅ tests/application/create-note.test.ts, tests/domain/note-policy.test.ts, tests/server/http-server.test.ts, tests/web/messages.test.ts, tests/web/page.test.ts
 
 ##### notes.creer-note.texte-que-des-espaces
 - Étant donné une zone de texte qui ne contient que des espaces, des tabulations et des sauts de ligne
@@ -187,7 +187,7 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Alors la création est refusée avec le message « La note est vide »
 - Et aucun fichier n'est créé ni modifié dans le carnet
 - Et le texte saisi reste à l'écran
-- Test : ✅ tests/domain/note-policy.test.ts, tests/server/http-server.test.ts
+- Test : ✅ tests/domain/note-policy.test.ts, tests/server/http-server.test.ts, tests/web/page.test.ts
 
 ##### notes.creer-note.texte-tres-long
 - Étant donné un texte de 5 Mo
@@ -207,20 +207,20 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Alors la création est refusée avec le message « La note est trop longue »
 - Et aucun fichier n'est créé ni modifié dans le carnet
 - Et le texte saisi reste à l'écran
-- Test : ✅ tests/application/create-note.test.ts, tests/domain/note-policy.test.ts, tests/server/http-server.test.ts
+- Test : ✅ tests/application/create-note.test.ts, tests/domain/note-policy.test.ts, tests/server/http-server.test.ts, tests/web/messages.test.ts, tests/web/page.test.ts
 
 ##### notes.creer-note.double-envoi
 - Étant donné une note prête à être enregistrée
 - Quand l'utilisateur déclenche l'enregistrement deux fois de suite, avant la réponse du serveur
 - Alors une seule note est créée
-- Test : ❌ aucun
+- Test : ✅ tests/web/notebook-state.test.ts, tests/web/page.test.ts
 
 ##### notes.creer-note.reponse-lente
 - Étant donné un serveur qui met plusieurs secondes à répondre
 - Quand l'utilisateur enregistre une note
 - Alors la page montre que l'enregistrement est en cours, et le texte saisi reste à l'écran
 - Et quand la réponse arrive, la note apparaît une seule fois dans son dossier
-- Test : ❌ aucun
+- Test : ✅ tests/web/api-client.test.ts, tests/web/notebook-state.test.ts, tests/web/page.test.ts
 
 ##### notes.creer-note.apres-enregistrement
 - Étant donné une note enregistrée avec succès dans « Travail »
@@ -228,7 +228,7 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Alors la note apparaît dans « Travail » sous son titre
 - Et le texte enregistré reste affiché, en lecture seule
 - Et l'action « Nouvelle note » est proposée
-- Test : ❌ aucun
+- Test : ✅ tests/web/notebook-state.test.ts, tests/web/page.test.ts
 
 ##### notes.creer-note.nouvelle-note
 - Étant donné une note enregistrée avec succès dans « Travail », son texte affiché en lecture seule
@@ -236,21 +236,21 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Alors la zone de texte est vide et modifiable
 - Et la prochaine note sera créée dans « Travail »
 - Et la note enregistrée reste dans « Travail », inchangée
-- Test : ❌ aucun
+- Test : ✅ tests/web/notebook-state.test.ts, tests/web/page.test.ts
 
 ##### notes.creer-note.raccourci-clavier
 - Étant donné une note prête à être enregistrée, le curseur dans la zone de texte
 - Quand l'utilisateur appuie sur Cmd + Entrée sous macOS, ou sur Ctrl + Entrée sur les autres systèmes
 - Alors la note est enregistrée, comme avec le bouton d'enregistrement
 - Et un second appui avant la réponse du serveur ne crée pas de seconde note
-- Test : ❌ aucun
+- Test : ✅ tests/web/page.test.ts
 
 ##### notes.creer-note.fermeture-texte-non-enregistre
 - Étant donné du texte saisi et pas encore enregistré
 - Quand l'utilisateur ferme la page ou la recharge
 - Alors le navigateur l'avertit que du texte n'est pas enregistré avant de fermer
 - Et aucun avertissement n'apparaît quand la zone de texte est vide ou que son texte vient d'être enregistré
-- Test : ❌ aucun
+- Test : ✅ tests/web/notebook-state.test.ts, tests/web/page.test.ts
 
 ##### notes.creer-note.demande-mal-formee
 - Étant donné une demande de création envoyée au serveur local dont le dossier ou le texte manque, ou n'est pas du texte (nombre, liste, objet, valeur nulle)
@@ -263,7 +263,7 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Quand l'utilisateur crée une note dans « Travail »
 - Alors la création est refusée avec le message « Ce dossier n'existe plus »
 - Et le fichier « Travail » est inchangé
-- Test : ✅ tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts, tests/web/messages.test.ts, tests/web/page.test.ts
 ### notes.nommer-fichier
 Règle appliquée : ontologie › note.nom-depuis-titre
 
@@ -453,7 +453,7 @@ Si l'écriture d'une note échoue, alors le système doit annoncer l'échec et n
 - Alors le système affiche « La note n'a pas pu être enregistrée »
 - Et aucun fichier, complet ou partiel, n'est ajouté au carnet
 - Et le texte saisi reste à l'écran
-- Test : ✅ tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts, tests/web/messages.test.ts, tests/web/notebook-state.test.ts, tests/web/page.test.ts
 
 ##### notes.ecrire-completement.disque-plein
 - Étant donné un disque plein
@@ -461,7 +461,7 @@ Si l'écriture d'une note échoue, alors le système doit annoncer l'échec et n
 - Alors le système affiche « La note n'a pas pu être enregistrée »
 - Et aucun fichier, complet ou partiel, n'est ajouté au carnet
 - Et le texte saisi reste à l'écran
-- Test : ✅ tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts, tests/web/page.test.ts
 
 ##### notes.ecrire-completement.dossier-protege
 - Étant donné le dossier « Travail », protégé en écriture par le système
@@ -469,7 +469,7 @@ Si l'écriture d'une note échoue, alors le système doit annoncer l'échec et n
 - Alors le système affiche « La note n'a pas pu être enregistrée »
 - Et rien n'est ajouté ni modifié dans « Travail »
 - Et le texte saisi reste à l'écran
-- Test : ✅ tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts
+- Test : ✅ tests/infrastructure/file-system-note-store.test.ts, tests/server/http-server.test.ts, tests/web/page.test.ts
 
 ##### notes.ecrire-completement.arret-brutal
 - Étant donné un arrêt brutal du serveur pendant l'écriture d'une note
@@ -492,7 +492,7 @@ Si l'écriture d'une note échoue, alors le système doit annoncer l'échec et n
 - Et la cause de l'échec disparue
 - Quand l'utilisateur enregistre de nouveau le texte resté à l'écran
 - Alors la note est créée une seule fois, avec exactement ce texte
-- Test : ✅ tests/application/create-note.test.ts, tests/server/http-server.test.ts
+- Test : ✅ tests/application/create-note.test.ts, tests/server/http-server.test.ts, tests/web/notebook-state.test.ts, tests/web/page.test.ts
 ### notes.refuser-hors-carnet
 Règle appliquée : ontologie › carnet.confinement
 
