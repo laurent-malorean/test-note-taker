@@ -7,7 +7,7 @@ Créer, afficher, modifier, ranger, supprimer et rechercher les notes du carnet.
 Carnet, Dossier, Note, Titre, Nom de fichier.
 
 ## Couverture
-75 critères, 34 testés, 41 sans test.
+75 critères, 47 testés, 28 sans test.
 
 ## Exigences
 
@@ -24,7 +24,7 @@ Le système doit afficher les dossiers et les notes du carnet choisi au lancemen
 - Étant donné un carnet qui contient le dossier « Travail », lui-même contenant le dossier « Projets », et une note à la racine du carnet
 - Quand l'utilisateur ouvre l'application
 - Alors il voit « Travail », « Projets » rangé dans « Travail », et la note à la racine
-- Test : ❌ aucun
+- Test : ✅ tests/application/show-notebook.test.ts
 
 ##### notes.afficher-carnet.carnet-introuvable
 - Étant donné l'application lancée avec un chemin qui n'existe pas, ou qui n'est pas un dossier, ou sans aucun chemin
@@ -49,7 +49,7 @@ Le système doit afficher les dossiers et les notes du carnet choisi au lancemen
 - Étant donné un carnet sans dossier ni note
 - Quand l'utilisateur ouvre l'application
 - Alors il voit que le carnet est vide et comment créer sa première note
-- Test : ❌ aucun
+- Test : ✅ tests/application/show-notebook.test.ts
 
 ##### notes.afficher-carnet.autres-fichiers
 - Étant donné un carnet qui contient `liste.txt`, `photo.png` et la note `Courses.md`
@@ -80,7 +80,7 @@ Le système doit afficher les dossiers et les notes du carnet choisi au lancemen
 - Étant donné une note dont le fichier est vide, et une autre dont la première ligne est vide et la deuxième « Courses »
 - Quand l'utilisateur ouvre l'application
 - Alors les deux notes sont affichées sous le titre « Sans titre »
-- Test : ✅ tests/domain/title.test.ts
+- Test : ✅ tests/application/show-notebook.test.ts, tests/domain/title.test.ts
 
 ##### notes.afficher-carnet.note-illisible
 - Étant donné une note qui n'est pas encodée en UTF-8, ou que le système n'a pas le droit de lire
@@ -89,7 +89,7 @@ Le système doit afficher les dossiers et les notes du carnet choisi au lancemen
 - Alors les autres notes et les dossiers sont affichés normalement
 - Et la note illisible est affichée grisée, sous son nom de fichier, avec la mention « illisible »
 - Et le fichier illisible n'est ni modifié ni supprimé
-- Test : ❌ aucun
+- Test : ✅ tests/application/show-notebook.test.ts
 
 ##### notes.afficher-carnet.dossier-illisible
 - Étant donné le dossier « Archives » que le système n'a pas le droit de lire
@@ -98,7 +98,7 @@ Le système doit afficher les dossiers et les notes du carnet choisi au lancemen
 - Alors « Travail » et son contenu sont affichés normalement
 - Et « Archives » est affiché grisé, sous son nom, avec la mention « illisible »
 - Et « Archives » n'est ni modifié ni supprimé
-- Test : ❌ aucun
+- Test : ✅ tests/application/show-notebook.test.ts
 
 ##### notes.afficher-carnet.elements-caches
 - Étant donné un carnet qui contient la note `Courses.md`, le fichier caché `.brouillon.md` et le dossier caché `.obsidian` contenant `Réglages.md`
@@ -140,7 +140,7 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Quand l'utilisateur crée dans « Travail » une note dont le texte est « Réunion\nOrdre du jour »
 - Alors un fichier `.md` existe dans « Travail », encodé en UTF-8, avec exactement ce texte
 - Et la note apparaît dans « Travail » sous le titre « Réunion »
-- Test : ❌ aucun
+- Test : ✅ tests/application/create-note.test.ts
 
 ##### notes.creer-note.a-la-racine
 - Étant donné un carnet
@@ -153,7 +153,7 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Quand l'utilisateur crée une note dans « Travail »
 - Alors la création est refusée avec le message « Ce dossier n'existe plus »
 - Et aucun dossier n'est recréé
-- Test : ❌ aucun
+- Test : ✅ tests/application/create-note.test.ts
 
 ##### notes.creer-note.sous-dossier
 - Étant donné le dossier « Projets » rangé dans « Travail »
@@ -179,7 +179,7 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Quand l'utilisateur enregistre la note
 - Alors la création est refusée avec le message « La note est vide »
 - Et aucun fichier n'est créé ni modifié dans le carnet
-- Test : ✅ tests/domain/note-policy.test.ts
+- Test : ✅ tests/application/create-note.test.ts, tests/domain/note-policy.test.ts
 
 ##### notes.creer-note.texte-que-des-espaces
 - Étant donné une zone de texte qui ne contient que des espaces, des tabulations et des sauts de ligne
@@ -207,7 +207,7 @@ Quand l'utilisateur crée une note dans un dossier, le système doit enregistrer
 - Alors la création est refusée avec le message « La note est trop longue »
 - Et aucun fichier n'est créé ni modifié dans le carnet
 - Et le texte saisi reste à l'écran
-- Test : ✅ tests/domain/note-policy.test.ts
+- Test : ✅ tests/application/create-note.test.ts, tests/domain/note-policy.test.ts
 
 ##### notes.creer-note.double-envoi
 - Étant donné une note prête à être enregistrée
@@ -332,7 +332,7 @@ Quand l'utilisateur crée une note, le système doit déduire le nom de fichier 
 - Étant donné une note dont le titre est « /// »
 - Quand l'utilisateur la crée
 - Alors la note est créée dans le dossier choisi, sous le nom de fichier `Sans titre.md`
-- Test : ✅ tests/domain/file-name.test.ts
+- Test : ✅ tests/application/create-note.test.ts, tests/domain/file-name.test.ts
 
 ##### notes.nommer-fichier.titre-en-points
 - Étant donné une note dont le titre est « .. » ou « . »
@@ -368,7 +368,7 @@ Si le nom de fichier déduit du titre est déjà pris dans le dossier, alors le 
 - Étant donné le dossier « Travail » sans note
 - Quand deux notes de titre « Courses » y sont créées en même temps
 - Alors deux fichiers distincts existent, chacun avec son texte complet
-- Test : ❌ aucun
+- Test : ✅ tests/application/create-note.test.ts
 
 ##### notes.eviter-doublon.forme-unicode
 - Étant donné une note `Café.md` dans « Travail », dont le nom est en forme Unicode décomposée
@@ -387,13 +387,13 @@ Si le nom de fichier déduit du titre est déjà pris dans le dossier, alors le 
 - Quand l'utilisateur crée dans « Travail » une note dont le texte est « Courses\nPain »
 - Alors le fichier de la nouvelle note contient exactement « Courses\nPain »
 - Et elle est affichée sous le titre « Courses »
-- Test : ❌ aucun
+- Test : ✅ tests/application/create-note.test.ts
 
 ##### notes.eviter-doublon.autre-dossier
 - Étant donné une note `Courses.md` dans « Travail » et le dossier « Perso » sans note
 - Quand l'utilisateur crée dans « Perso » une note de titre « Courses »
 - Alors la nouvelle note est enregistrée sous `Courses.md` dans « Perso »
-- Test : ✅ tests/domain/choose-file-name.test.ts
+- Test : ✅ tests/application/create-note.test.ts, tests/domain/choose-file-name.test.ts
 
 ##### notes.eviter-doublon.dossier-de-meme-nom
 - Étant donné un dossier nommé `Courses.md` dans « Travail »
@@ -412,7 +412,7 @@ Si le nom de fichier déduit du titre est déjà pris dans le dossier, alors le 
 - Étant donné le dossier « Travail » sans note
 - Quand une note de titre « Courses » et une note de titre « courses » y sont créées en même temps
 - Alors deux fichiers existent, de noms non équivalents, chacun avec son texte complet
-- Test : ❌ aucun
+- Test : ✅ tests/application/create-note.test.ts
 ### notes.refuser-ecrasement
 Règle appliquée : ontologie › note.jamais-ecrasee
 
@@ -425,21 +425,21 @@ Si un fichier apparaît sous le nom choisi entre le choix du nom et l'écriture,
 - Quand la note est écrite
 - Alors `Courses.md` garde le texte de l'autre logiciel
 - Et la note est enregistrée sous un autre nom
-- Test : ❌ aucun
+- Test : ✅ tests/application/create-note.test.ts
 
 ##### notes.refuser-ecrasement.fichier-apparu-casse
 - Étant donné un autre logiciel qui crée `courses.md` dans « Travail » juste après que le système a choisi le nom `Courses.md`
 - Quand la note est écrite
 - Alors `courses.md` garde le texte de l'autre logiciel
 - Et la note est enregistrée sous un nom de fichier non équivalent
-- Test : ❌ aucun
+- Test : ✅ tests/application/create-note.test.ts
 
 ##### notes.refuser-ecrasement.panne-apres-ecriture
 - Étant donné une note de titre « Courses » écrite dans `Courses.md` dans « Travail », dont la confirmation n'arrive pas à la page
 - Quand l'utilisateur relance l'enregistrement
 - Alors une deuxième note est créée sous `Courses 2.md`
 - Et `Courses.md` est inchangé, et aucun fichier existant n'est écrasé
-- Test : ❌ aucun
+- Test : ✅ tests/application/create-note.test.ts
 ### notes.ecrire-completement
 Règle appliquée : ontologie › note.ecriture-complete
 
@@ -492,7 +492,7 @@ Si l'écriture d'une note échoue, alors le système doit annoncer l'échec et n
 - Et la cause de l'échec disparue
 - Quand l'utilisateur enregistre de nouveau le texte resté à l'écran
 - Alors la note est créée une seule fois, avec exactement ce texte
-- Test : ❌ aucun
+- Test : ✅ tests/application/create-note.test.ts
 ### notes.refuser-hors-carnet
 Règle appliquée : ontologie › carnet.confinement
 
