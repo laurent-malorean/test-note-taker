@@ -11,7 +11,7 @@ const RESERVED_BYTES = " 101".length + EXTENSION.length;
 
 const FORBIDDEN = /[/\\:*?"<>|\u0000-\u001f\u007f]/g;
 
-const segmenter = new Intl.Segmenter("fr", { granularity: "grapheme" });
+const segmenter = new Intl.Segmenter();
 const byteLength = (text: string): number => new TextEncoder().encode(text).length;
 
 function cut(text: string): string {
@@ -29,7 +29,7 @@ function cut(text: string): string {
 export function fileNameFromTitle(title: Title): FileName {
   const spaced = title.normalize("NFC").replace(/\s+/g, " ");
   if (spaced.replace(FORBIDDEN, "").replace(/[\s.]/g, "") === "") return `${UNTITLED}${EXTENSION}`;
-  const stem = cut(spaced.replace(FORBIDDEN, "-").trim().replace(/^\.+/, "").trim()).trim();
+  const stem = cut(spaced.replace(FORBIDDEN, "-").trim().replace(/^\.+/, "")).trim();
   return `${stem}${EXTENSION}`;
 }
 

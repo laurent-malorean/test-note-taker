@@ -54,6 +54,12 @@ describe("fileNameFromTitle", () => {
     expect(fileNameFromTitle(`${"z".repeat(99)} suite`)).toBe(`${"z".repeat(99)}.md`);
   });
 
+  it("coupe à la limite d'octets du disque, au caractère près", () => {
+    const name = fileNameFromTitle(`${"é".repeat(96)}ab`);
+    expect(name).toBe(`${"é".repeat(96)}a.md`);
+    expect(new TextEncoder().encode(withSuffix(name, 101)).length).toBeLessThanOrEqual(200);
+  });
+
   // @spec notes.nommer-fichier.titre-long-emoji
   it("ne coupe aucun emoji et reste sous 200 octets", () => {
     const name = fileNameFromTitle("🌞".repeat(150));
@@ -95,6 +101,12 @@ describe("fileNameFromTitle", () => {
   });
 
   // @spec notes.nommer-fichier.titre-point-initial
+  it("ne retire que les points de tête, pas ceux du milieu", () => {
+    expect(fileNameFromTitle("Version 1.2")).toBe("Version 1.2.md");
+    expect(fileNameFromTitle(" .config")).toBe("config.md");
+    expect(fileNameFromTitle(". a")).toBe("a.md");
+  });
+
   it("retire les points de tête pour ne pas cacher le fichier", () => {
     expect(fileNameFromTitle(".config")).toBe("config.md");
     expect(fileNameFromTitle("..a")).toBe("a.md");
@@ -121,6 +133,7 @@ describe("sameFileName", () => {
     expect(sameFileName("Café.md", "Café.md")).toBe(true);
     expect(sameFileName("CAFÉ.MD", "café.md")).toBe(true);
     expect(sameFileName("Courses.md", "Courses 2.md")).toBe(false);
+    expect(sameFileName("straße.md", "strasse.md")).toBe(false);
   });
 });
 

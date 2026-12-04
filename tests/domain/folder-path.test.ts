@@ -9,6 +9,7 @@ describe("parseFolderPath", () => {
     expect(parseFolderPath("Travail")).toEqual({ ok: true, value: "Travail" });
     expect(parseFolderPath("Travail/Projets")).toEqual({ ok: true, value: "Travail/Projets" });
     expect(parseFolderPath("Été 🌞/a..b/c.d")).toEqual({ ok: true, value: "Été 🌞/a..b/c.d" });
+    expect(parseFolderPath("Notes/Re: x")).toEqual({ ok: true, value: "Notes/Re: x" });
   });
 
   // @spec notes.refuser-hors-carnet.chemin-remontant

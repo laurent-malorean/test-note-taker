@@ -33,6 +33,14 @@ describe("titleOf", () => {
     expect(titleOf("#hashtag")).toBe("#hashtag");
   });
 
+  it("retire les marques précédées d'espaces, suivies de plusieurs espaces ou d'une espace insécable, mais pas au milieu de la ligne", () => {
+    expect(titleOf("  # Courses")).toBe("Courses");
+    expect(titleOf("-   Liste")).toBe("Liste");
+    expect(titleOf("# \u00a0Courses")).toBe("Courses");
+    expect(titleOf("Courses - Pain")).toBe("Courses - Pain");
+    expect(titleOf("Liste # 2")).toBe("Liste # 2");
+  });
+
   it("retire les espaces de bord", () => {
     expect(titleOf("   Courses  \nx")).toBe("Courses");
   });
