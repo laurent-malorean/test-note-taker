@@ -43,6 +43,8 @@ export class FakeText {
 export class FakeElement {
   readonly tagName: string;
   readonly doc: FakeDocument;
+  /** Espace de noms demandé à la création (éléments SVG) ; `undefined` pour un élément HTML. */
+  namespace: string | undefined;
   attrs = new Map<string, string>();
   children: Array<FakeElement | FakeText> = [];
   parent: FakeElement | undefined;
@@ -158,8 +160,10 @@ export class FakeDocument {
     return new FakeElement(this, tag);
   }
 
-  createElementNS(_namespace: string, tag: string): FakeElement {
-    return new FakeElement(this, tag);
+  createElementNS(namespace: string, tag: string): FakeElement {
+    const element = new FakeElement(this, tag);
+    element.namespace = namespace;
+    return element;
   }
 
   getElementById(id: string): FakeElement | null {
