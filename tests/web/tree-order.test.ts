@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FolderView, NoteView } from "../../src/contract/http-api.ts";
-import { findFolder, insertNote, sortTree } from "../../src/web/tree-order.ts";
+import { compareFolders, compareNotes, findFolder, insertNote, sortTree } from "../../src/web/tree-order.ts";
 
 const folder = (name: string, path = name, extra: Partial<FolderView> = {}): FolderView => ({ path, name, folders: [], notes: [], ...extra });
 const note = (title: string, fileName = `${title}.md`): NoteView => ({ kind: "note", fileName, title });
@@ -71,5 +71,29 @@ describe("insertNote", () => {
   it("ignore un dossier absent", () => {
     expect(insertNote(root, "Absent", note("X")).folders).toEqual(root.folders);
     expect(insertNote(root, "Travail/Absent", note("X")).folders[0]?.notes).toHaveLength(2);
+  });
+});
+
+describe("ordre strict de départage", () => {
+  it("place la majuscule avant la minuscule quand deux noms ne diffèrent que par la casse, dans les deux sens", () => {
+    expect(compareFolders(folder("Ab"), folder("ab"))).toBeLessThan(0);
+    expect(compareFolders(folder("ab"), folder("Ab"))).toBeGreaterThan(0);
+    expect(compareNotes(note("x", "A.md"), note("x", "a.md"))).toBeLessThan(0);
+    expect(compareNotes(note("x", "a.md"), note("x", "A.md"))).toBeGreaterThan(0);
+  });
+
+  it("tient deux éléments identiques pour égaux", () => {
+    expect(compareFolders(folder("Ab"), folder("Ab"))).toBe(0);
+    expect(compareNotes(note("x", "a.md"), note("x", "a.md"))).toBe(0);
+  });
+
+  it("trie une note lisible par son titre et non par son nom de fichier", () => {
+    const sorted = sortTree(folder("", "", { notes: [note("Zèbre", "a.md"), note("Alpha", "z.md")] }));
+    expect(sorted.notes.map((n) => n.fileName)).toEqual(["z.md", "a.md"]);
+  });
+
+  it("classe une note illisible, par son nom de fichier, entre deux notes lisibles triées par titre", () => {
+    const sorted = sortTree(folder("", "", { notes: [note("Yacht", "a.md"), { kind: "unreadable", fileName: "m.md" }, note("Bravo", "z.md")] }));
+    expect(sorted.notes.map((n) => n.fileName)).toEqual(["z.md", "m.md", "a.md"]);
   });
 });

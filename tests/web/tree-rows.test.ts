@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FolderView } from "../../src/contract/http-api.ts";
+import type { Row } from "../../src/web/tree-rows.ts";
 import { folderKey, navigate, noteKey, visibleRows } from "../../src/web/tree-rows.ts";
 
 const tree: FolderView = {
@@ -40,14 +41,22 @@ describe("visibleRows", () => {
     expect(by(folderKey("Archives"))).toMatchObject({ kind: "unreadable-folder", expandable: false, expanded: false, choosable: false });
     expect(by(folderKey("Travail"))).toMatchObject({ kind: "folder", expandable: true, expanded: true, choosable: true, parent: folderKey("") });
     expect(by(folderKey("Vide"))).toMatchObject({ expandable: false, choosable: true });
-    expect(by(noteKey("Travail", "Courses.md"))).toMatchObject({ kind: "note", label: "Courses", choosable: false, path: "Travail", parent: folderKey("Travail"), fileName: "Courses.md" });
-    expect(by(noteKey("Travail", "ancien.md"))).toMatchObject({ kind: "unreadable-note", label: "ancien.md", choosable: false });
+    expect(by(noteKey("Travail", "Courses.md"))).toMatchObject({ kind: "note", label: "Courses", choosable: false, path: "Travail", parent: folderKey("Travail"), fileName: "Courses.md", expandable: false, expanded: false });
+    expect(by(noteKey("Travail", "ancien.md"))).toMatchObject({ kind: "unreadable-note", label: "ancien.md", choosable: false, expandable: false, expanded: false });
   });
 
   it("ne parcourt pas un dossier illisible, même déplié, et montre dossiers avant notes", () => {
     const rows = visibleRows(tree, new Set(["Travail", "Archives"]));
     expect(rows.map((r) => r.key).slice(0, 4)).toEqual([folderKey(""), folderKey("Archives"), folderKey("Travail"), folderKey("Travail/Projets")]);
     expect(rows.filter((r) => r.parent === folderKey("Archives"))).toEqual([]);
+  });
+
+  it("dit dépliable un dossier qui ne contient que des dossiers, ou que des notes, et pas un dossier vide", () => {
+    const only = (extra: Partial<FolderView>): Row | undefined =>
+      visibleRows({ path: "", name: "", folders: [{ path: "X", name: "X", folders: [], notes: [], ...extra }], notes: [] }, new Set()).find((r) => r.key === folderKey("X"));
+    expect(only({ folders: [{ path: "X/Y", name: "Y", folders: [], notes: [] }] })?.expandable).toBe(true);
+    expect(only({ notes: [{ kind: "note", fileName: "n.md", title: "n" }] })?.expandable).toBe(true);
+    expect(only({})?.expandable).toBe(false);
   });
 
   it("garde la racine dépliée même vide, sans la dire dépliable", () => {
@@ -69,9 +78,15 @@ describe("navigate", () => {
     expect(go(keys.at(-1) ?? "", "ArrowDown")).toEqual({ activeKey: keys.at(-1) });
   });
 
+  it("flèche haut recule d'une seule ligne, y compris depuis le milieu de la liste", () => {
+    expect(go(keys[3] ?? "", "ArrowUp")).toEqual({ activeKey: keys[2] });
+    expect(go(keys[2] ?? "", "ArrowUp")).toEqual({ activeKey: keys[1] });
+  });
+
   it("début et fin", () => {
     expect(go(keys[3] ?? "", "Home")).toEqual({ activeKey: keys[0] });
     expect(go(keys[0] ?? "", "End")).toEqual({ activeKey: keys.at(-1) });
+    expect(go(keys.at(-1) ?? "", "End")).toEqual({ activeKey: keys.at(-1) });
   });
 
   it("flèche droite : déplie un dossier replié, sinon va au premier enfant, sinon ne fait rien", () => {
@@ -80,6 +95,12 @@ describe("navigate", () => {
     expect(go(folderKey("Travail"), "ArrowRight")).toEqual({ activeKey: folderKey("Travail/Projets") });
     expect(go(folderKey("Vide"), "ArrowRight")).toEqual({ activeKey: folderKey("Vide") });
     expect(go(noteKey("Travail", "Courses.md"), "ArrowRight")).toEqual({ activeKey: noteKey("Travail", "Courses.md") });
+  });
+
+  it("un dossier vide, même déplié, n'est ni replié ni ouvert par les flèches : droite ne bouge pas, gauche va au parent", () => {
+    const withEmptyOpen = visibleRows(tree, new Set(["Travail", "Vide"]));
+    expect(navigate(withEmptyOpen, folderKey("Vide"), "ArrowRight")).toEqual({ activeKey: folderKey("Vide") });
+    expect(navigate(withEmptyOpen, folderKey("Vide"), "ArrowLeft")).toEqual({ activeKey: folderKey("") });
   });
 
   it("flèche gauche : replie un dossier déplié, sinon va au parent, jamais au-delà de la racine", () => {
