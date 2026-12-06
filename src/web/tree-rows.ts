@@ -76,17 +76,17 @@ export function navigate(rows: readonly Row[], activeKey: string, key: string): 
     case "Home":
       return { activeKey: at(0) };
     case "End":
-      return { activeKey: at(rows.length - 1) };
+      return { activeKey: (rows[rows.length - 1] as Row).key };
     case "ArrowRight":
       if (row.expandable && !row.expanded) return { activeKey, action: { type: "toggle", path: row.path } };
-      return { activeKey: row.expandable && row.expanded ? at(index + 1) : activeKey };
+      // Ici un dossier dépliable est forcément déplié (le cas replié est traité au-dessus).
+      return { activeKey: row.expandable ? at(index + 1) : activeKey };
     case "ArrowLeft":
       if (row.expandable && row.expanded && row.path !== "") return { activeKey, action: { type: "toggle", path: row.path } };
       return { activeKey: row.parent ?? activeKey };
     case "Enter":
     case " ":
       return row.choosable ? { activeKey, action: { type: "choose", path: row.path } } : { activeKey };
-    default:
-      return undefined;
   }
+  return undefined;
 }
