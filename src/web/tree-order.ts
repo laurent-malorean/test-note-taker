@@ -13,11 +13,13 @@ export function sortTree(folder: FolderView): FolderView {
   return { ...folder, folders: folder.folders.map(sortTree).sort(compareFolders), notes: [...folder.notes].sort(compareNotes) };
 }
 
+function descend(folder: FolderView, [head, ...rest]: readonly string[]): FolderView | undefined {
+  const child = folder.folders.find((candidate) => candidate.name === head);
+  return child === undefined || rest.length === 0 ? child : descend(child, rest);
+}
+
 export function findFolder(root: FolderView, path: string): FolderView | undefined {
-  if (path === "") return root;
-  let current: FolderView | undefined = root;
-  for (const segment of path.split("/")) current = current?.folders.find((folder) => folder.name === segment);
-  return current;
+  return path === "" ? root : descend(root, path.split("/"));
 }
 
 /** Insère la note renvoyée par le serveur dans son dossier, une seule fois (clé : dossier et nom de fichier). */

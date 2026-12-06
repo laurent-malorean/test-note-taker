@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import type { IncomingMessage, Server, ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { CreateNoteInput, CreateNoteError } from "../application/create-note.ts";
-import type { CreateNoteResponse, ErrorBody, ErrorCode, NotebookResponse } from "../contract/http-api.ts";
+import type { CreateNoteRequest, CreateNoteResponse, ErrorBody, ErrorCode, NotebookResponse } from "../contract/http-api.ts";
 import type { FolderTree, Note } from "../domain/note.ts";
 import { NOTE_MAX_BYTES } from "../domain/note-policy.ts";
 import type { Result } from "../domain/result.ts";
@@ -65,21 +65,22 @@ async function readBody(req: IncomingMessage): Promise<Buffer | "too-large"> {
   return Buffer.concat(chunks);
 }
 
-function parseJson(body: Buffer): unknown {
+/** La demande lue dans le corps, ou le code d'erreur à renvoyer (UTF-8 invalide, JSON invalide ou forme inattendue). */
+function parseBody(body: Buffer): CreateNoteRequest | "invalid-request" {
   try {
-    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(body));
+    return parseCreateNoteRequest(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(body))) ?? "invalid-request";
   } catch {
-    return undefined;
+    return "invalid-request";
   }
 }
 
 async function createNoteRoute(req: IncomingMessage, res: ServerResponse, deps: HttpDeps): Promise<void> {
-  const contentType = req.headers["content-type"] ?? "";
-  if (!/^application\/json\s*(;|$)/i.test(contentType)) return sendError(res, "unsupported-media-type");
+  // Un en-tête absent devient la chaîne « undefined », qui ne correspond pas non plus.
+  if (!/^application\/json\s*(;|$)/i.test(String(req.headers["content-type"]))) return sendError(res, "unsupported-media-type");
   const body = await readBody(req);
   if (body === "too-large") return sendError(res, "too-large");
-  const request = parseCreateNoteRequest(parseJson(body));
-  if (!request) return sendError(res, "invalid-request");
+  const request = parseBody(body);
+  if (typeof request === "string") return sendError(res, request);
   const result = await deps.createNote(request);
   if (!result.ok) return sendError(res, result.error);
   sendJson(res, 201, { note: result.value } satisfies CreateNoteResponse);

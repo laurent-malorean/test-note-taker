@@ -25,8 +25,9 @@ type Variant = "info" | "success" | "error";
 
 const SVG = "http://www.w3.org/2000/svg";
 const MAX_LEVEL = 8;
+const ROOT_KEY = folderKey("");
 
-const ICONS: Readonly<Record<string, string>> = {
+const ICONS = {
   folder: "M1.5 3.5h5l1.5 1.5h6.5v8h-13z",
   note: "M3.5 1.5h6l3 3v10h-9z",
   warning: "M8 1.5l7 12.5H1zM8 6v4M8 11.5v.5",
@@ -35,13 +36,15 @@ const ICONS: Readonly<Record<string, string>> = {
   error: "M3 3l10 10M13 3L3 13",
   chevron: "M5 3l6 5-6 5",
   spinner: "M8 2a6 6 0 1 0 6 6",
-};
+} as const;
 
-function icon(doc: Document, name: string): Element {
+type IconName = keyof typeof ICONS;
+
+function icon(doc: Document, name: IconName): Element {
   const svg = doc.createElementNS(SVG, "svg");
   for (const [key, value] of [["width", "16"], ["height", "16"], ["viewBox", "0 0 16 16"], ["aria-hidden", "true"], ["focusable", "false"], ["class", `icon icon-${name}`]] as const) svg.setAttribute(key, value);
   const path = doc.createElementNS(SVG, "path");
-  path.setAttribute("d", ICONS[name] ?? "");
+  path.setAttribute("d", ICONS[name]);
   svg.append(path);
   return svg;
 }
@@ -126,9 +129,9 @@ export function mountView(doc: Document, host: HTMLElement, actions: ViewActions
   text.focus();
 
   // État propre à la vue : ligne active de l'arborescence (un seul arrêt de tabulation).
-  let activeKey = folderKey("");
-  let rows: Row[] = [];
-  const elements = new Map<string, HTMLElement>();
+  let activeKey = ROOT_KEY;
+  let rows = Array.of<Row>();
+  let elements = new Map<string, HTMLElement>();
   let shown: { load: unknown; expanded: unknown; chosen: unknown; fresh: unknown } | undefined;
 
   const applyAction = (action: TreeAction): void => (action.type === "toggle" ? actions.toggle(action.path) : actions.choose(action.path));
@@ -136,7 +139,7 @@ export function mountView(doc: Document, host: HTMLElement, actions: ViewActions
   function setActive(key: string, focus: boolean): void {
     activeKey = key;
     for (const [rowKey, element] of elements) element.setAttribute("tabindex", rowKey === key ? "0" : "-1");
-    if (focus) elements.get(key)?.focus();
+    if (focus) (elements.get(key) as HTMLElement).focus();
   }
 
   tree.addEventListener("keydown", (event) => {
@@ -180,15 +183,15 @@ export function mountView(doc: Document, host: HTMLElement, actions: ViewActions
     return item;
   }
 
-  function showMessage(box: HTMLElement, variant: Variant | undefined, content: string): void {
-    if (variant === undefined) {
-      box.setAttribute("class", "message");
-      box.replaceChildren();
-      return;
-    }
+  function clearMessage(box: HTMLElement): void {
+    box.setAttribute("class", "message");
+    box.replaceChildren();
+  }
+
+  function showMessage(box: HTMLElement, variant: Variant, content: string): void {
     const prefix = variant === "error" ? messages.errorPrefix : variant === "success" ? messages.successPrefix : messages.infoPrefix;
     box.setAttribute("class", `message message-${variant}`);
-    box.replaceChildren(icon(doc, variant === "error" ? "error" : variant), el(doc, "span", "visually-hidden", `${prefix} : `), el(doc, "span", "message-text", content));
+    box.replaceChildren(icon(doc, variant), el(doc, "span", "visually-hidden", `${prefix} : `), el(doc, "span", "message-text", content));
   }
 
   function renderTree(state: PageState): void {
@@ -197,13 +200,11 @@ export function mountView(doc: Document, host: HTMLElement, actions: ViewActions
     shown = key;
     const hadFocus = tree.contains(doc.activeElement);
     rows = state.load.kind === "ready" ? visibleRows(state.load.tree, state.expanded) : [];
-    if (!rows.some((row) => row.key === activeKey)) activeKey = rows[0]?.key ?? folderKey("");
-    elements.clear();
-    tree.replaceChildren(...rows.map((row) => {
-      const item = buildRow(doc, row, state);
-      elements.set(row.key, item);
-      return item;
-    }));
+    // La première ligne est toujours la racine : c'est elle qui reprend l'arrêt de tabulation quand la ligne active disparaît.
+    if (!rows.some((row) => row.key === activeKey)) activeKey = ROOT_KEY;
+    const items = rows.map((row) => [row.key, buildRow(doc, row, state)] as const);
+    elements = new Map(items);
+    tree.replaceChildren(...items.map(([, item]) => item));
     if (hadFocus) elements.get(activeKey)?.focus();
   }
 
@@ -216,7 +217,7 @@ export function mountView(doc: Document, host: HTMLElement, actions: ViewActions
       if (loading) showMessage(treeStatus, "info", messages.loading);
       else if (state.load.kind === "load-failed") showMessage(treeStatus, "error", messages.loadFailed);
       else if (isEmptyNotebook(state)) showMessage(treeStatus, "info", messages.empty);
-      else showMessage(treeStatus, undefined, "");
+      else clearMessage(treeStatus);
       renderTree(state);
 
       const sending = state.save.kind === "saving";
@@ -232,19 +233,19 @@ export function mountView(doc: Document, host: HTMLElement, actions: ViewActions
       switch (state.save.kind) {
         case "saving":
           showMessage(status, "info", messages.savingIn(folderLabel(state.save.folder)));
-          showMessage(alert, undefined, "");
+          clearMessage(alert);
           break;
         case "saved":
           showMessage(status, "success", messages.saved(state.save.note.title, folderLabel(state.save.note.folder), state.save.note.fileName));
-          showMessage(alert, undefined, "");
+          clearMessage(alert);
           break;
         case "failed":
-          showMessage(status, undefined, "");
+          clearMessage(status);
           showMessage(alert, "error", saveErrorMessage(state.save.error));
           break;
         case "idle":
-          showMessage(status, undefined, "");
-          showMessage(alert, undefined, "");
+          clearMessage(status);
+          clearMessage(alert);
           break;
       }
 

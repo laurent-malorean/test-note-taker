@@ -75,6 +75,16 @@ export async function runCommandLine(
   return { close: started.value.close };
 }
 
-if (isEntryPoint(process.argv[1], import.meta.url)) {
-  process.exitCode = (await runCommandLine(process.argv.slice(2), process.env, { out: console.log, err: console.error })).exitCode;
+/** Démarre en ligne de commande seulement si ce fichier est lancé directement ; un import (les tests) ne démarre rien. */
+export async function launchIfEntryPoint(
+  proc: Pick<NodeJS.Process, "argv" | "env" | "exitCode">,
+  moduleUrl: string,
+  io: Pick<Console, "log" | "error">,
+): Promise<{ close?: () => Promise<void> } | undefined> {
+  if (!isEntryPoint(proc.argv[1], moduleUrl)) return undefined;
+  const result = await runCommandLine(proc.argv.slice(2), proc.env, { out: io.log, err: io.error });
+  proc.exitCode = result.exitCode;
+  return result;
 }
+
+await launchIfEntryPoint(process, import.meta.url, console);

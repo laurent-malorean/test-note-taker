@@ -4,7 +4,7 @@ import type { SaveError } from "./messages.ts";
 import { findFolder, insertNote, sortTree } from "./tree-order.ts";
 import { noteKey } from "./tree-rows.ts";
 
-export type LoadState = { kind: "loading"; id: number } | { kind: "ready"; tree: FolderView } | { kind: "load-failed" };
+export type LoadState = { kind: "loading" } | { kind: "ready"; tree: FolderView } | { kind: "load-failed" };
 
 export interface SavedNote {
   folder: string;
@@ -14,7 +14,7 @@ export interface SavedNote {
 
 export type SaveState =
   | { kind: "idle" }
-  | { kind: "saving"; id: number; folder: string; draft: string }
+  | { kind: "saving"; folder: string; draft: string }
   | { kind: "saved"; folder: string; draft: string; note: SavedNote }
   | { kind: "failed"; folder: string; draft: string; error: SaveError };
 
@@ -37,15 +37,16 @@ export interface Send {
 }
 
 export function initialState(): PageState {
-  return { load: { kind: "loading", id: 1 }, loadCounter: 1, chosenFolder: "", expanded: new Set(), fresh: new Set(), draft: "", save: { kind: "idle" }, saveCounter: 0 };
+  return { load: { kind: "loading" }, loadCounter: 1, chosenFolder: "", expanded: new Set(), fresh: new Set(), draft: "", save: { kind: "idle" }, saveCounter: 0 };
 }
 
 export function startLoad(state: PageState): PageState {
   const id = state.loadCounter + 1;
-  return { ...state, load: { kind: "loading", id }, loadCounter: id };
+  return { ...state, load: { kind: "loading" }, loadCounter: id };
 }
 
-const isCurrentLoad = (state: PageState, id: number): boolean => state.load.kind === "loading" && state.load.id === id;
+// Le compteur ne change qu'au lancement d'une lecture : la lecture en cours est celle dont le numéro est le sien.
+const isCurrentLoad = (state: PageState, id: number): boolean => state.load.kind === "loading" && id === state.loadCounter;
 
 const withAncestors = (expanded: ReadonlySet<string>, path: string): Set<string> => {
   const next = new Set(expanded);
@@ -87,7 +88,6 @@ export function toggle(state: PageState, path: string): PageState {
   return { ...state, expanded };
 }
 
-export const isSaving = (state: PageState): boolean => state.save.kind === "saving";
 export const isReadOnly = (state: PageState): boolean => state.save.kind === "saving" || state.save.kind === "saved";
 
 export function edit(state: PageState, text: string): PageState {
@@ -99,24 +99,29 @@ export function submit(state: PageState): { state: PageState; send?: Send } {
   if (state.load.kind !== "ready" || (state.save.kind !== "idle" && state.save.kind !== "failed")) return { state };
   const id = state.saveCounter + 1;
   const send = { id, folder: state.chosenFolder, text: state.draft };
-  return { state: { ...state, saveCounter: id, save: { kind: "saving", id, folder: send.folder, draft: send.text } }, send };
+  return { state: { ...state, saveCounter: id, save: { kind: "saving", folder: send.folder, draft: send.text } }, send };
 }
 
+/** L'envoi en cours, s'il est celui dont la réponse arrive (le compteur ne change qu'à l'envoi suivant). */
+const sendingNow = (state: PageState, id: number): Extract<SaveState, { kind: "saving" }> | undefined => (state.save.kind === "saving" && id === state.saveCounter ? state.save : undefined);
+
 export function saveSucceeded(state: PageState, id: number, note: SavedNote): PageState {
-  if (state.save.kind !== "saving" || state.save.id !== id) return state;
+  const sending = sendingNow(state, id);
+  if (sending === undefined) return state;
   const tree = state.load.kind === "ready" ? insertNote(state.load.tree, note.folder, { kind: "note", fileName: note.fileName, title: note.title }) : undefined;
   return {
     ...state,
     load: tree === undefined ? state.load : { kind: "ready", tree },
     expanded: withAncestors(state.expanded, note.folder),
     fresh: new Set(state.fresh).add(noteKey(note.folder, note.fileName)),
-    save: { kind: "saved", folder: state.save.folder, draft: state.save.draft, note },
+    save: { kind: "saved", folder: sending.folder, draft: sending.draft, note },
   };
 }
 
 export function saveFailed(state: PageState, id: number, error: SaveError): PageState {
-  if (state.save.kind !== "saving" || state.save.id !== id) return state;
-  return { ...state, save: { kind: "failed", folder: state.save.folder, draft: state.save.draft, error } };
+  const sending = sendingNow(state, id);
+  if (sending === undefined) return state;
+  return { ...state, save: { kind: "failed", folder: sending.folder, draft: sending.draft, error } };
 }
 
 export function newNote(state: PageState): PageState {

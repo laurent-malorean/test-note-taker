@@ -21,7 +21,7 @@ describe("createNote", () => {
   });
 
   it("traduit chaque code d'erreur du serveur", async () => {
-    const cases: Array<[number, string]> = [[400, "invalid-request"], [400, "outside-notebook"], [400, "empty-note"], [403, "forbidden"], [404, "folder-missing"], [413, "too-large"], [415, "unsupported-media-type"], [500, "write-failed"]];
+    const cases: Array<[number, string]> = [[400, "invalid-request"], [400, "outside-notebook"], [400, "empty-note"], [403, "forbidden"], [404, "folder-missing"], [413, "too-large"], [415, "unsupported-media-type"], [500, "write-failed"], [500, "read-failed"]];
     for (const [status, error] of cases) {
       const client = createApiClient(json(status, { error }) as unknown as typeof fetch);
       expect(await client.createNote("", "a")).toEqual({ ok: false, error });

@@ -16,8 +16,11 @@ export type FsOps = Pick<typeof fsPromises, "lstat" | "readdir" | "open" | "link
 const HEAD_BYTES = 4096;
 const MAX_OPEN_FILES = 32;
 
-// Noms uniques dans un dossier : jamais égaux.
-const byName = (a: { name: string }, b: { name: string }): number => (a.name < b.name ? -1 : 1);
+// Noms uniques dans un dossier : on les trie sans comparateur (ordre des unités UTF-16) puis on retrouve les entrées.
+function sortedByName<T extends { name: string }>(entries: readonly T[]): T[] {
+  const byName = new Map(entries.map((entry) => [entry.name, entry] as const));
+  return [...byName.keys()].sort().map((name) => byName.get(name) as T);
+}
 const codeOf = (error: unknown): string | undefined => (error as NodeJS.ErrnoException).code;
 
 function limiter(max: number): <T>(task: () => Promise<T>) => Promise<T> {
@@ -68,7 +71,7 @@ export class FileSystemNoteStore implements NoteStore {
     entries: Dirent[],
     limit: ReturnType<typeof limiter>,
   ): Promise<RawFolder> {
-    const visible = [...entries].filter((entry) => !entry.name.startsWith(".")).sort(byName);
+    const visible = sortedByName(entries.filter((entry) => !entry.name.startsWith(".")));
     const notes: Array<Promise<RawNote>> = [];
     const subfolders: Array<Promise<RawFolder>> = [];
     for (const entry of visible) {
