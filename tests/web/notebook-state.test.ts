@@ -15,7 +15,7 @@ const tree = (): FolderView => ({
 
 function ready(): s.PageState {
   const started = s.startLoad(s.initialState());
-  return s.loaded(started, started.load.kind === "loading" ? started.load.id : -1, tree());
+  return s.loaded(started, started.loadCounter, tree());
 }
 
 const note = (folder: string, fileName: string, title: string) => ({ folder, fileName, title });
@@ -32,7 +32,7 @@ describe("chargement du carnet", () => {
   // @spec notes.afficher-carnet.carnet-vide
   it("distingue un carnet vide (prêt) d'un échec", () => {
     const loading = s.startLoad(s.initialState());
-    const id = loading.load.kind === "loading" ? loading.load.id : -1;
+    const id = loading.loadCounter;
     const empty = s.loaded(loading, id, { path: "", name: "", folders: [], notes: [] });
     expect(empty.load).toEqual({ kind: "ready", tree: { path: "", name: "", folders: [], notes: [] } });
     expect(s.isEmptyNotebook(empty)).toBe(true);
@@ -43,7 +43,7 @@ describe("chargement du carnet", () => {
 
   it("trie l'arborescence reçue", () => {
     const loading = s.startLoad(s.initialState());
-    const id = loading.load.kind === "loading" ? loading.load.id : -1;
+    const id = loading.loadCounter;
     const unsorted: FolderView = { path: "", name: "", folders: [{ path: "b", name: "b", folders: [], notes: [] }, { path: "a", name: "a", folders: [], notes: [] }], notes: [] };
     const state = s.loaded(loading, id, unsorted);
     expect(state.load.kind === "ready" && state.load.tree.folders.map((f) => f.name)).toEqual(["a", "b"]);
@@ -51,9 +51,9 @@ describe("chargement du carnet", () => {
 
   it("ignore la réponse d'une lecture remplacée par une plus récente", () => {
     const first = s.startLoad(s.initialState());
-    const firstId = first.load.kind === "loading" ? first.load.id : -1;
+    const firstId = first.loadCounter;
     const second = s.startLoad(first);
-    const secondId = second.load.kind === "loading" ? second.load.id : -1;
+    const secondId = second.loadCounter;
     expect(secondId).not.toBe(firstId);
     expect(s.loaded(second, firstId, tree())).toBe(second);
     expect(s.loadFailed(second, firstId)).toBe(second);
@@ -66,7 +66,7 @@ describe("chargement du carnet", () => {
     const reloading = s.startLoad(state);
     expect(reloading.chosenFolder).toBe("Travail/Projets");
     expect(reloading.draft).toBe("brouillon");
-    const id = reloading.load.kind === "loading" ? reloading.load.id : -1;
+    const id = reloading.loadCounter;
     const again = s.loaded(reloading, id, tree());
     expect(again.chosenFolder).toBe("Travail/Projets");
     expect(again.expanded.has("Travail")).toBe(true);
@@ -109,7 +109,7 @@ describe("enregistrement", () => {
     const typed = s.edit(s.chooseFolder(ready(), "Travail"), "Courses\nPain");
     const first = s.submit(typed);
     expect(first.send).toEqual({ id: 1, folder: "Travail", text: "Courses\nPain" });
-    expect(first.state.save).toEqual({ kind: "saving", id: 1, folder: "Travail", draft: "Courses\nPain" });
+    expect(first.state.save).toEqual({ kind: "saving", folder: "Travail", draft: "Courses\nPain" });
     const second = s.submit(first.state);
     expect(second.send).toBeUndefined();
     expect(second.state).toBe(first.state);
@@ -158,7 +158,7 @@ describe("enregistrement", () => {
   it("insère une note créée dans un dossier qui n'est plus dans l'arborescence sans rien changer d'autre", () => {
     const sent = s.submit(s.edit(ready(), "x"));
     const reloading = s.startLoad(sent.state);
-    const id = reloading.load.kind === "loading" ? reloading.load.id : -1;
+    const id = reloading.loadCounter;
     const withoutTree = s.loaded(reloading, id, { path: "", name: "", folders: [], notes: [] });
     const done = s.saveSucceeded(withoutTree, 1, note("Travail", "x.md", "x"));
     expect(done.save.kind).toBe("saved");
@@ -237,8 +237,10 @@ describe("avertissement avant fermeture", () => {
 describe("réponses tardives et choix du dossier", () => {
   it("numérote chaque lecture : la suivante porte le numéro suivant", () => {
     const first = s.startLoad(s.initialState());
-    expect(first.load).toEqual({ kind: "loading", id: 2 });
-    expect(s.startLoad(first).load).toEqual({ kind: "loading", id: 3 });
+    expect(first.load).toEqual({ kind: "loading" });
+    expect(first.loadCounter).toBe(2);
+    expect(s.startLoad(first).loadCounter).toBe(3);
+    expect(s.startLoad(first).load).toEqual({ kind: "loading" });
   });
 
   it("ignore la réponse d'une lecture quand le carnet est déjà prêt ou en échec", () => {
@@ -246,13 +248,20 @@ describe("réponses tardives et choix du dossier", () => {
     const other: FolderView = { path: "", name: "", folders: [], notes: [] };
     expect(s.loaded(state, 1, other)).toBe(state);
     expect(s.loadFailed(state, 1)).toBe(state);
+    // Même la réponse portant le numéro de la dernière lecture est ignorée une fois cette lecture terminée.
+    expect(s.loaded(state, state.loadCounter, other)).toBe(state);
+    expect(s.loadFailed(state, state.loadCounter)).toBe(state);
+    const failed = s.loadFailed(s.startLoad(state), state.loadCounter + 1);
+    expect(failed.load).toEqual({ kind: "load-failed" });
+    expect(s.loaded(failed, failed.loadCounter, other)).toBe(failed);
+    expect(s.loadFailed(failed, failed.loadCounter)).toBe(failed);
   });
 
   it("revient à la racine quand le dossier choisi est devenu illisible", () => {
     const chosen = s.chooseFolder(ready(), "Travail");
     const started = s.startLoad(chosen);
     const unreadable: FolderView = { ...tree(), folders: [{ path: "Travail", name: "Travail", unreadable: true, folders: [], notes: [] }] };
-    expect(s.loaded(started, started.load.kind === "loading" ? started.load.id : -1, unreadable).chosenFolder).toBe("");
+    expect(s.loaded(started, started.loadCounter, unreadable).chosenFolder).toBe("");
   });
 
   it("n'accepte aucun choix de dossier avant que le carnet soit lu", () => {
@@ -271,7 +280,7 @@ describe("réponses tardives et choix du dossier", () => {
     expect(s.saveSucceeded(idle, 1, note("", "x.md", "x"))).toBe(idle);
     expect(s.saveFailed(idle, 1, "write-failed")).toBe(idle);
     const sending = s.submit(s.edit(idle, "Courses")).state;
-    const id = sending.save.kind === "saving" ? sending.save.id : -1;
+    const id = sending.saveCounter;
     expect(s.saveSucceeded(sending, id + 1, note("", "x.md", "x"))).toBe(sending);
     expect(s.saveFailed(sending, id + 1, "write-failed")).toBe(sending);
   });

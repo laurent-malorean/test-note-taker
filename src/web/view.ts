@@ -25,6 +25,7 @@ type Variant = "info" | "success" | "error";
 
 const SVG = "http://www.w3.org/2000/svg";
 const MAX_LEVEL = 8;
+const ROOT_KEY = folderKey("");
 
 const ICONS = {
   folder: "M1.5 3.5h5l1.5 1.5h6.5v8h-13z",
@@ -128,8 +129,8 @@ export function mountView(doc: Document, host: HTMLElement, actions: ViewActions
   text.focus();
 
   // État propre à la vue : ligne active de l'arborescence (un seul arrêt de tabulation).
-  let activeKey = folderKey("");
-  let rows: Row[] = [];
+  let activeKey = ROOT_KEY;
+  let rows = Array.of<Row>();
   let elements = new Map<string, HTMLElement>();
   let shown: { load: unknown; expanded: unknown; chosen: unknown; fresh: unknown } | undefined;
 
@@ -200,7 +201,7 @@ export function mountView(doc: Document, host: HTMLElement, actions: ViewActions
     const hadFocus = tree.contains(doc.activeElement);
     rows = state.load.kind === "ready" ? visibleRows(state.load.tree, state.expanded) : [];
     // La première ligne est toujours la racine : c'est elle qui reprend l'arrêt de tabulation quand la ligne active disparaît.
-    if (!rows.some((row) => row.key === activeKey)) activeKey = folderKey("");
+    if (!rows.some((row) => row.key === activeKey)) activeKey = ROOT_KEY;
     const items = rows.map((row) => [row.key, buildRow(doc, row, state)] as const);
     elements = new Map(items);
     tree.replaceChildren(...items.map(([, item]) => item));

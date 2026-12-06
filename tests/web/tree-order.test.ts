@@ -45,6 +45,9 @@ describe("findFolder", () => {
     expect(findFolder(root, "Travail/Projets")?.name).toBe("Projets");
     expect(findFolder(root, "Travail/Autre")).toBeUndefined();
     expect(findFolder(root, "Autre/Projets")).toBeUndefined();
+    expect(findFolder(root, "Travail/")).toBeUndefined();
+    expect(findFolder(root, "Travail//Projets")).toBeUndefined();
+    expect(findFolder(root, "Travail")?.name).toBe("Travail");
   });
 });
 

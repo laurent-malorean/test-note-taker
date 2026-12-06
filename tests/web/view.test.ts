@@ -26,7 +26,7 @@ const tree: FolderView = folder("", "", {
 const ready = (patch: Partial<PageState> = {}, t: FolderView = tree): PageState => ({ ...loaded(initialState(), 1, t), ...patch });
 const saved = (base: PageState): PageState => ({ ...base, save: { kind: "saved", folder: "", draft: "x", note: { folder: "", fileName: "x.md", title: "x" } } });
 const failed = (base: PageState): PageState => ({ ...base, save: { kind: "failed", folder: "", draft: "x", error: "empty-note" } });
-const saving = (base: PageState): PageState => ({ ...base, save: { kind: "saving", id: 1, folder: "Travail", draft: "x" } });
+const saving = (base: PageState): PageState => ({ ...base, save: { kind: "saving", folder: "Travail", draft: "x" } });
 
 function mount(mac = false) {
   const doc = new FakeDocument();
