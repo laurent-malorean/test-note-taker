@@ -133,7 +133,7 @@ describe("enregistrement", () => {
   it("garde le texte pendant l'attente, et insère la note une seule fois à l'arrivée de la réponse", () => {
     const sent = s.submit(s.edit(s.chooseFolder(ready(), "Travail"), "Réunion\nOrdre"));
     expect(sent.state.draft).toBe("Réunion\nOrdre");
-    expect(s.isSaving(sent.state)).toBe(true);
+    expect(sent.state.save.kind).toBe("saving");
     const done = s.saveSucceeded(sent.state, 1, note("Travail", "Réunion.md", "Réunion"));
     const again = s.saveSucceeded(done, 1, note("Travail", "Réunion.md", "Réunion"));
     expect(again).toBe(done);

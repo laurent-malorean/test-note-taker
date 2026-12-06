@@ -231,6 +231,18 @@ describe("états visuels cachés ou montrés", () => {
     expect(m.byId("tree-status").textContent).toContain("Information : ");
   });
 
+  it("efface l'annonce de chargement ou d'échec de lecture une fois le carnet lu, et l'alerte d'échec dès qu'une note est enregistrée", () => {
+    const m = mount();
+    m.view.update(initialState());
+    m.view.update(ready());
+    expect(m.byId("tree-status").textContent).toBe("");
+    expect(m.byId("tree-status").getAttribute("class")).toBe("message");
+    m.view.update(failed(ready()));
+    m.view.update(saved(ready()));
+    expect(m.byId("message-alert").textContent).toBe("");
+    expect(m.byId("message-alert").getAttribute("class")).toBe("message");
+  });
+
   it("revient à la classe neutre d'une zone de message quand son message disparaît", () => {
     const m = mount();
     m.view.update(saving(ready()));
@@ -359,6 +371,8 @@ describe("lignes de l'arborescence", () => {
     const m = mount();
     m.view.update(full({ fresh: new Set([noteKey("Travail", "Courses.md"), noteKey("Travail", "ancien.md")]) }));
     const badges = (label: string) => m.row(label).all((e) => e.classes.includes("row-badge")).map((b) => `${b.textContent}|${classesOf(b).join(" ")}`);
+    expect(m.row("Note Courses").all((e) => e.classes.includes("row-badge")).map((b) => b.tagName)).toEqual(["span"]);
+    expect(m.row("Note illisible ancien.md").all((e) => e.classes.includes("row-badge")).map((b) => b.tagName)).toEqual(["span"]);
     expect(badges("Dossier Travail")).toEqual([]);
     expect(badges("Note Plan")).toEqual([]);
     expect(badges("Dossier illisible Archives")).toEqual(["illisible|row-badge"]);

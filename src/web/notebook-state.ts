@@ -87,7 +87,6 @@ export function toggle(state: PageState, path: string): PageState {
   return { ...state, expanded };
 }
 
-export const isSaving = (state: PageState): boolean => state.save.kind === "saving";
 export const isReadOnly = (state: PageState): boolean => state.save.kind === "saving" || state.save.kind === "saved";
 
 export function edit(state: PageState, text: string): PageState {

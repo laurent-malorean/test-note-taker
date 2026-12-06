@@ -10,7 +10,7 @@ export interface PageEnvironment {
   fetch: typeof fetch;
 }
 
-export function startPage(env: PageEnvironment): { state(): state.PageState } {
+export function startPage(env: PageEnvironment): void {
   const mac = /mac/i.test(env.win.navigator.platform);
   const client = createApiClient(env.fetch);
   let current = state.initialState();
@@ -21,13 +21,14 @@ export function startPage(env: PageEnvironment): { state(): state.PageState } {
     view.update(next);
     if (previous.save.kind === next.save.kind) return;
     if (next.save.kind === "saved") view.focusNewNote();
-    else if (next.save.kind === "failed" || (previous.save.kind === "saved" && next.save.kind === "idle")) view.focusText();
+    // On n'arrive à « idle » que depuis « saved » (« Nouvelle note ») : le focus revient alors dans la zone de texte.
+    else if (next.save.kind === "failed" || next.save.kind === "idle") view.focusText();
   }
 
   function load(): void {
     const loading = state.startLoad(current);
     set(loading);
-    const id = loading.load.kind === "loading" ? loading.load.id : 0;
+    const id = loading.loadCounter;
     void client.loadNotebook().then((result) => set(result.ok ? state.loaded(current, id, result.tree) : state.loadFailed(current, id)));
   }
 
@@ -60,5 +61,4 @@ export function startPage(env: PageEnvironment): { state(): state.PageState } {
   });
   view.update(current);
   void client.loadNotebook().then((result) => set(result.ok ? state.loaded(current, 1, result.tree) : state.loadFailed(current, 1)));
-  return { state: () => current };
 }

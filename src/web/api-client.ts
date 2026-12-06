@@ -14,14 +14,11 @@ export interface ApiClient {
 /** Délai maximal d'une création (texte jusqu'à 10 Mio). Le serveur n'annule pas une écriture commencée. */
 const CREATE_TIMEOUT_MS = 30_000;
 
-const CODES: readonly ErrorCode[] = ["invalid-request", "outside-notebook", "empty-note", "forbidden", "folder-missing", "too-large", "unsupported-media-type", "write-failed", "read-failed"];
+/** Codes reconnus ; « write-failed », valeur par défaut d'un code inconnu, n'a pas besoin d'y figurer. */
+const CODES: readonly ErrorCode[] = ["invalid-request", "outside-notebook", "empty-note", "forbidden", "folder-missing", "too-large", "unsupported-media-type", "read-failed"];
 
 async function readJson(response: Response): Promise<unknown> {
-  try {
-    return await response.json();
-  } catch {
-    return undefined;
-  }
+  return response.json().catch(() => undefined) as Promise<unknown>;
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
@@ -37,8 +34,9 @@ export function createApiClient(fetchFn: typeof fetch, options: { timeoutMs?: nu
     async loadNotebook() {
       try {
         const response = await fetchFn("/api/notebook");
-        const body = (await readJson(response)) as Partial<NotebookResponse> | undefined;
-        return response.ok && isObject(body?.root) ? { ok: true, tree: body.root } : { ok: false };
+        const body = await readJson(response);
+        const root = isObject(body) ? (body as Partial<NotebookResponse>).root : undefined;
+        return response.ok && isObject(root) ? { ok: true, tree: root } : { ok: false };
       } catch {
         return { ok: false };
       }
