@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_PORT, NOTEBOOK_NOT_FOUND, isEntryPoint, runCommandLine, startApplication } from "../../src/server/main.ts";
+import { DEFAULT_PORT, NOTEBOOK_NOT_FOUND, isEntryPoint, launchIfEntryPoint, runCommandLine, startApplication } from "../../src/server/main.ts";
 import { cleanSandboxes, file, makeSandbox, names } from "../infrastructure/disk.ts";
 import { call, post, sameOrigin } from "./app.ts";
 
@@ -162,5 +162,45 @@ describe("ligne de commande", () => {
     expect(await runCommandLine([], {}, { out, err })).toEqual({ exitCode: 1 });
     expect(err).toHaveBeenCalledWith(NOTEBOOK_NOT_FOUND);
     expect(out).not.toHaveBeenCalled();
+  });
+});
+
+describe("lancement direct du fichier", () => {
+  const file = join(process.cwd(), "src/server/main.ts");
+  const url = pathToFileURL(file).href;
+  const proc = (argv: string[], env: Record<string, string>) => ({ argv, env, exitCode: 7 as number | string | null | undefined });
+
+  it("ne démarre rien et ne touche pas au code de sortie quand le fichier est seulement importé", async () => {
+    const { notebook } = makeSandbox();
+    const log = vi.fn();
+    const error = vi.fn();
+    const fake = proc(["node", join(process.cwd(), "autre.ts"), notebook], { NOTES_PORT: "0" });
+    expect(await launchIfEntryPoint(fake, url, { log, error })).toBeUndefined();
+    expect(fake.exitCode).toBe(7);
+    expect(log).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it("démarre avec les arguments qui suivent le fichier et l'environnement du processus, et annonce l'adresse", async () => {
+    const { notebook } = makeSandbox();
+    const log = vi.fn();
+    const error = vi.fn();
+    const fake = proc(["node", file, notebook], { NOTES_PORT: "0" });
+    const result = await launchIfEntryPoint(fake, url, { log, error });
+    if (result?.close) opened.push({ close: result.close });
+    expect(result?.close).toBeTypeOf("function");
+    expect(fake.exitCode).toBeUndefined();
+    expect(String(log.mock.calls[0]?.[0])).toContain(`Carnet : ${notebook}`);
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it("écrit le refus sur la sortie d'erreur et fixe le code de sortie 1", async () => {
+    const log = vi.fn();
+    const error = vi.fn();
+    const fake = proc(["node", file], {});
+    await launchIfEntryPoint(fake, url, { log, error });
+    expect(fake.exitCode).toBe(1);
+    expect(error).toHaveBeenCalledWith(NOTEBOOK_NOT_FOUND);
+    expect(log).not.toHaveBeenCalled();
   });
 });
